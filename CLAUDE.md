@@ -51,18 +51,22 @@ Spring Boot backend + React web + Flutter mobil.
 - Kullanıcıya dönük metinler Türkçe; backend hata mesajları `api/errors.ts` ile gösterilir.
 - Her yeni ekran/hook için Vitest testi; AI ve ağ çağrıları mock'lanır. Komutlar `web` klasöründe:
   `npm test`, `npm run lint`, `npm run build`, `npx prettier --check .`
-- Tasarım (kullanıcı kararı: mavi-beyaz, canlı): lacivert metin (`ink`), elektrik mavisi (`brand`) eylem ve veriler,
-  gök mavisi (`sky`) geçişler, `ice` açık yüzeyler. Her sayfa `PageHero` bandıyla (koyu mavi degrade + nokta dokusu)
-  açılır, içerik `PageBody`/`panel` ile bandın üstüne biner. Puanlar `ScoreRing` (imza öğe); grafikler
-  `components/viz.tsx` (tek ton mavi, ekran okuyucu tablosu, ek kütüphane yok). Açık mavi `marker` yalnızca
-  "eşleşen/işaretlenen" içerik içindir, dekor değildir. Başlık fontu Bricolage Grotesque, metin Public Sans.
+- Tasarım (kullanıcı kararı 2026-12-12: "canlı azur"; eski koyu lacivert tasarım "çok koyu ve sıkıcı" bulundu):
+  açık zemin (`paper` #f2f8ff), yumuşak lacivert metin (`ink`), azur (`brand` #1a73e8) eylem ve veriler, gök mavisi
+  (`sky`) geçişler, `ice` açık yüzeyler. Üst çubuk beyaz. Her sayfa `PageHero` bandıyla (parlak azur degrade, ışık
+  halkaları, kavisli alt köşe `.hero-curve`) açılır, içerik `PageBody`/`panel` (yumuşak mavi gölge) ile bandın
+  üstüne biner; mülakat ekranı `.stage-band`. Puanlar `ScoreRing` (imza öğe; bant üstünde beyaz disk içinde);
+  grafikler `components/viz.tsx` (tek ton mavi, ekran okuyucu tablosu, ek kütüphane yok). Sarı fosforlu `marker`
+  (metni `marker-ink`) yalnızca "eşleşen" içerik içindir, dekor değildir; eksik yetkinlik kesik çizgili gök mavisi hap.
+  Koyu bant tonlarına geri dönme. Başlık fontu Bricolage Grotesque, metin Public Sans.
 
 ## Mobil (Faz 6) kuralları
 - Klasör: `mobile/` (paket adı `ai_hire_mobile`). Flutter 3.41 / Dart 3.11, Material 3; spesifikasyondaki paketler:
   `dio`, `flutter_secure_storage`, `file_picker`, `provider`. Yazı tipleri gömülü: `assets/fonts` (Bricolage Grotesque
   + Public Sans; google/fonts değişken TTF'lerinden üretilmiş sabit kalınlıklar 400/600/700/800, pubspec `fonts`,
   `AppFonts`); `google_fonts` paketi kullanılmaz (çalışırken ağdan indirme yok). Yeni kalınlık gerekirse sabit
-  dosyası üretilip pubspec'e eklenmeli. Renkler `lib/ui/theme.dart` `AppColors` (web ile aynı palet).
+  dosyası üretilip pubspec'e eklenmeli. Renkler `lib/ui/theme.dart` `AppColors` (web ile aynı "canlı azur" palet; `HeroBand` kavisli azur bant, giriş
+  ekranında `curved: false`; kartlar mavi gölgeli; eşleşen yetkinlik sarı `marker`).
 - Android uygulama kimliği `com.aihire.mobile`; sürüm imzası `android/key.properties` (git dışı) varsa ondan, yoksa
   hata ayıklama anahtarıyla.
 - Backend adresi yalnızca `--dart-define=API_BASE_URL=...` ile verilir; koda mutlak adres yazılmaz.
@@ -71,7 +75,7 @@ Spring Boot backend + React web + Flutter mobil.
 - Bu bilgisayarda Android emülatörü yok; görsel kontrol `flutter run -d web-server` ile Chrome'da telefon
   boyutunda yapılır (kullanıcı kararı). `flutter build apk --debug` bu bilgisayarda çalışıyor; `flutter doctor` bazı
   Android SDK lisanslarının kabul edilmediğini söylüyor, kabulü kullanıcıya aittir.
-- Ortak parçalar: ekran iskeleti `lib/ui/page_frame.dart` (`PageFrame`: koyu bant + üstüne binen içerik; ikisi tek
+- Ortak parçalar: ekran iskeleti `lib/ui/page_frame.dart` (`PageFrame`: azur bant + üstüne binen içerik; ikisi tek
   sütunda, yoksa örtüşen şeride dokunuş banda gider), veri bileşenleri `lib/ui/data_widgets.dart` (`ScoreRing`,
   `StatusChip`, `SkillChips`, yükleniyor/hata/boş). Uç metotları `ApiClient` uzantıları (`lib/core/api/candidate_api.dart`, `recruiter_api.dart`);
   mülakat raporu parçaları `lib/features/interview/interview_widgets.dart` (aday ve İK ortak);

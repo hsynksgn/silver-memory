@@ -58,7 +58,7 @@ class PageFrame extends StatelessWidget {
                       child: IconButton(
                         tooltip: 'Geri',
                         style: IconButton.styleFrom(
-                          backgroundColor: Colors.white.withValues(alpha: 0.12),
+                          backgroundColor: Colors.white.withValues(alpha: 0.22),
                           foregroundColor: Colors.white,
                         ),
                         onPressed: () => Navigator.of(context).maybePop(),
@@ -71,7 +71,10 @@ class PageFrame extends StatelessWidget {
                   if (eyebrow != null)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 4),
-                      child: Text(eyebrow!, style: textTheme.titleSmall?.copyWith(color: Colors.white70)),
+                      child: Text(
+                        eyebrow!,
+                        style: textTheme.titleSmall?.copyWith(color: Colors.white.withValues(alpha: 0.92)),
+                      ),
                     ),
                   Semantics(
                     header: true,
@@ -79,7 +82,13 @@ class PageFrame extends StatelessWidget {
                   ),
                   if (subtitle != null) ...[
                     const SizedBox(height: 6),
-                    Text(subtitle!, style: textTheme.bodyMedium?.copyWith(color: Colors.white70)),
+                    Text(
+                      subtitle!,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: Colors.white.withValues(alpha: 0.92),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ],
                   if (heroExtra != null) ...[const SizedBox(height: 18), heroExtra!],
                 ],

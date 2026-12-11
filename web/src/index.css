@@ -1,8 +1,9 @@
 /*
- * Tasarım temeli (Tailwind 4, CSS-first yapılandırma).
- * Mavi-beyaz, canlı bir kimlik: lacivert "mürekkep" metin için, elektrik mavisi (`brand`) eylemler ve veriler için,
- * gök mavisi (`sky`) geçişlerde. Sayfalar koyu maviden açığa giden noktalı bir bantla açılır (eşleşme ağı motifi).
- * `marker` (açık mavi vurgu) yalnızca "eşleşen / işaretlenen" içerik içindir (CV'de bulunan yetkinlik); dekor değildir.
+ * Tasarım temeli (Tailwind 4, CSS-first yapılandırma). "Canlı azur" yönü (kullanıcı kararı, 2026-12-12):
+ * açık ve enerjik bir mavi kimlik. Yumuşak lacivert (`ink`) metin, azur (`brand`, beyaz zeminde küçük metinde
+ * de 4.5:1) eylemler ve veriler, gök mavisi (`sky`) geçişler. Sayfalar azurdan gök mavisine giden, alt köşeleri
+ * kavisli parlak bir bantla açılır; beyaz kartlar bandın üstüne hafif mavi gölgeyle biner.
+ * `marker` (sarı fosforlu kalem) yalnızca "eşleşen / işaretlenen" içerik içindir (CV'de bulunan yetkinlik); dekor değildir.
  */
 @import 'tailwindcss';
 @import '@fontsource-variable/bricolage-grotesque';
@@ -12,18 +13,20 @@
   --font-display: 'Bricolage Grotesque Variable', 'Segoe UI', sans-serif;
   --font-sans: 'Public Sans Variable', 'Segoe UI', system-ui, sans-serif;
 
-  --color-paper: #f4f7ff;
+  --color-paper: #f2f8ff;
   --color-sheet: #ffffff;
-  --color-ink: #0a1a44;
-  --color-ink-soft: #46557a;
-  --color-ink-faint: #8794b3;
-  --color-rule: #dbe3f4;
-  --color-brand: #1d4ff5;
-  --color-brand-deep: #0b2a8a;
-  --color-sky: #2fa4ff;
-  --color-ice: #e8f0ff;
-  --color-marker: #cfe1ff;
-  --color-marker-soft: #e8f0ff;
+  --color-ink: #13294b;
+  --color-ink-soft: #4a6185;
+  --color-ink-faint: #7a8cab;
+  --color-rule: #e1ecfa;
+  --color-brand: #1a73e8;
+  --color-brand-deep: #0f5bc4;
+  --color-sky: #4fb3ff;
+  --color-ice: #e6f2ff;
+  /* Fosforlu kalem: eşleşen yetkinlik zemini ve üstündeki koyu kehribar metin */
+  --color-marker: #fff1a8;
+  --color-marker-ink: #5c4500;
+  --color-marker-soft: #fff8d6;
   --color-danger: #c42b1c;
   --color-danger-soft: #fdecea;
   --color-success: #12805c;
@@ -61,27 +64,42 @@
 }
 
 @layer components {
-  /* Eşleşen içerik: açık mavi zemin, koyu mavi metin (CV'de bulunan yetkinlik). */
+  /* Eşleşen içerik: fosforlu sarı zemin, koyu kehribar metin (CV'de bulunan yetkinlik). */
   .marker {
     background-color: var(--color-marker);
-    color: var(--color-brand-deep);
+    color: var(--color-marker-ink);
     border-radius: 0.375rem;
     padding: 0.125rem 0.5rem;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
   }
 
-  /* Sayfa başı bandı: koyu maviden gök mavisine, üstünde eşleşme ağını anımsatan nokta dokusu. */
+  /*
+   * Sayfa başı bandı: azurdan gök mavisine parlak geçiş ve üstünde iki yumuşak ışık halkası. Metin solda, rengin
+   * en koyu olduğu yerde durur (beyaz metin okunur kalsın). Alt köşeler kavisli: `.hero-curve`.
+   */
   .hero-band {
     background:
-      radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.16) 1px, transparent 0) 0 0 / 22px 22px,
-      radial-gradient(120% 140% at 100% 0%, #2fa4ff 0%, transparent 55%),
-      linear-gradient(115deg, #0a1a44 0%, #0b2a8a 45%, #1d4ff5 100%);
+      radial-gradient(circle at 88% 18%, rgb(255 255 255 / 0.22) 0 70px, transparent 71px),
+      radial-gradient(circle at 96% 85%, rgb(255 255 255 / 0.14) 0 130px, transparent 131px),
+      radial-gradient(90% 120% at 100% 0%, #7fd0ff 0%, transparent 60%),
+      linear-gradient(120deg, #1667dc 0%, #1a73e8 38%, #3a9cff 75%, #5ec0ff 100%);
+  }
+  /* Mülakat sahnesi: tüm sayfa zemini. Uzun soru metni geniş satıra yayıldığı için açık uç daha doygun. */
+  .stage-band {
+    background:
+      radial-gradient(circle at 92% 8%, rgb(255 255 255 / 0.16) 0 110px, transparent 111px),
+      linear-gradient(160deg, #1561d4 0%, #1a73e8 55%, #2a86f5 100%);
+  }
+  .hero-curve {
+    border-bottom-left-radius: 2.5rem;
+    border-bottom-right-radius: 2.5rem;
   }
 
-  /* Bandın üstüne binen beyaz içerik paneli. */
+  /* Bandın üstüne binen beyaz içerik paneli: yuvarlak köşe ve hafif mavi gölge. */
   .panel {
-    @apply rounded-2xl border border-rule bg-sheet;
+    @apply rounded-[1.375rem] border border-rule bg-sheet;
+    box-shadow: 0 10px 30px -18px rgb(26 115 232 / 0.35);
   }
 }
 

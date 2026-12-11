@@ -9,7 +9,7 @@ import { useId, type ReactNode } from 'react'
  */
 
 /**
- * Eşleşme halkası: 0–100 puanı degrade bir yay olarak gösterir, sayı ortadadır. Ürünün imza öğesi; açılışta bir kez
+ * Eşleşme halkası: 0–100 puanı azur degrade bir yay olarak gösterir, sayı ortadadır. Ürünün imza öğesi; açılışta bir kez
  * dolar (hareket azaltma tercihine uyulur). Puan yoksa (analiz bitmedi) boş halka ve tire.
  */
 export function ScoreRing({
@@ -22,7 +22,7 @@ export function ScoreRing({
   size?: number
   /** Sayının altındaki kısa açıklama (ör. "uyum"). */
   label?: string
-  /** Koyu mavi bant üzerinde: iz ve metin beyaz tonlarında. */
+  /** Azur bant üzerinde: halka beyaz bir diskin içinde durur (bandın açık ucunda da okunsun diye). */
   onDark?: boolean
 }) {
   const gradientId = useId()
@@ -33,12 +33,15 @@ export function ScoreRing({
   const small = size < 72
 
   return (
-    <div className="relative inline-grid shrink-0 place-items-center" style={{ width: size, height: size }}>
+    <div
+      className={`relative inline-grid shrink-0 place-items-center ${onDark ? 'rounded-full bg-white shadow-[0_18px_40px_-16px_rgba(10,60,150,0.65)] ring-8 ring-white/25' : ''}`}
+      style={{ width: size, height: size }}
+    >
       <svg aria-hidden width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor={onDark ? '#ffffff' : '#1d4ff5'} />
-            <stop offset="100%" stopColor="#2fa4ff" />
+            <stop offset="0%" stopColor="#1a73e8" />
+            <stop offset="100%" stopColor="#4fb3ff" />
           </linearGradient>
         </defs>
         <circle
@@ -47,7 +50,7 @@ export function ScoreRing({
           r={radius}
           fill="none"
           strokeWidth={stroke}
-          className={onDark ? 'stroke-white/15' : 'stroke-ice'}
+          className="stroke-ice"
         />
         {value !== null && clamped > 0 && (
           <circle
@@ -67,16 +70,12 @@ export function ScoreRing({
       </svg>
       <span className="absolute inset-0 flex flex-col items-center justify-center">
         <span
-          className={`font-display font-bold leading-none ${onDark ? 'text-white' : 'text-ink'}`}
+          className="font-display font-bold leading-none text-ink"
           style={{ fontSize: small ? size * 0.34 : size * 0.3 }}
         >
           {value === null ? '—' : value}
         </span>
-        {label && !small && (
-          <span className={`mt-1 text-xs font-semibold ${onDark ? 'text-white/75' : 'text-ink-soft'}`}>
-            {label}
-          </span>
-        )}
+        {label && !small && <span className="mt-1 text-xs font-semibold text-ink-soft">{label}</span>}
       </span>
     </div>
   )
@@ -236,11 +235,11 @@ export function StatTile({
 }) {
   return (
     <div
-      className={`rounded-2xl px-5 py-4 ${onDark ? 'bg-white/10 text-white ring-1 ring-white/15 backdrop-blur-sm' : 'bg-sheet ring-1 ring-rule'}`}
+      className={`rounded-2xl px-5 py-4 ${onDark ? 'bg-white/20 text-white ring-1 ring-white/35 backdrop-blur-sm' : 'bg-sheet ring-1 ring-rule'}`}
     >
-      <dt className={`text-sm ${onDark ? 'text-white/75' : 'text-ink-soft'}`}>{label}</dt>
+      <dt className={`text-sm font-medium ${onDark ? 'text-white/90' : 'text-ink-soft'}`}>{label}</dt>
       <dd className="mt-1 font-display text-3xl font-bold leading-none">{value}</dd>
-      {note && <dd className={`mt-1.5 text-xs ${onDark ? 'text-white/70' : 'text-ink-faint'}`}>{note}</dd>}
+      {note && <dd className={`mt-1.5 text-xs ${onDark ? 'text-white/85' : 'text-ink-faint'}`}>{note}</dd>}
     </div>
   )
 }

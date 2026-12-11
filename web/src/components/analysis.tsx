@@ -2,7 +2,7 @@ import type { RoadmapWeek } from '../api/types'
 
 /**
  * Yapay zekâ analizinin ortak parçaları: hem İK başvuru detayında hem aday ekranlarında (başvuru sonucu, hızlı
- * analiz) aynı görünüm kullanılır. Mavi vurgu (`marker`) yalnızca CV'de bulunan (eşleşen) yetkinlikler içindir.
+ * analiz) aynı görünüm kullanılır. Sarı fosforlu vurgu (`marker`) yalnızca CV'de bulunan (eşleşen) yetkinlikler içindir.
  */
 
 export function SkillList({
@@ -24,8 +24,8 @@ export function SkillList({
             key={skill}
             className={
               marked
-                ? 'marker text-sm font-semibold'
-                : 'rounded-md border border-dashed border-rule px-2 py-0.5 text-sm text-ink-soft line-through decoration-danger/60'
+                ? 'marker rounded-full! px-3! py-0.5! text-sm font-semibold'
+                : 'rounded-full border border-dashed border-sky px-3 py-0.5 text-sm font-medium text-brand-deep'
             }
           >
             {skill}

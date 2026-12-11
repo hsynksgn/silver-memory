@@ -46,13 +46,13 @@ export function InterviewPage() {
   const left = session.data?.status === 'IN_PROGRESS' ? minutesLeft(session.data.expiresAt, now) : null
 
   return (
-    // Tam ekran "sahne": koyu mavi zemin, soru büyük ve beyaz; cevap ve geri bildirim beyaz kartlarda
-    <div className="hero-band min-h-dvh bg-fixed text-white">
-      <header className="border-b border-white/10">
+    // Tam ekran "sahne": azur zemin, soru büyük ve beyaz; cevap ve geri bildirim beyaz kartlarda
+    <div className="stage-band min-h-dvh bg-fixed text-white">
+      <header className="border-b border-white/20">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3.5 sm:px-8">
           <Link
             to={backTo}
-            className="text-sm font-semibold text-white/80 underline-offset-4 hover:text-white hover:underline"
+            className="text-sm font-semibold text-white/90 underline-offset-4 hover:text-white hover:underline"
           >
             <span aria-hidden>‹ </span>Başvuruya dön
           </Link>
@@ -61,7 +61,7 @@ export function InterviewPage() {
           </p>
           {left !== null && left > 0 && (
             <p
-              className={`rounded-full px-3 py-1 text-sm font-semibold tabular-nums ${left <= 5 ? 'bg-danger text-white' : 'bg-white/10 text-white'}`}
+              className={`rounded-full px-3 py-1 text-sm font-semibold tabular-nums ${left <= 5 ? 'bg-danger text-white' : 'bg-white/20 text-white'}`}
             >
               {left} dk kaldı
             </p>
@@ -101,7 +101,7 @@ function useNow(intervalMs: number): number {
 function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
     <div
-      className={`rounded-3xl bg-white p-6 text-ink shadow-[0_30px_70px_-30px_rgba(3,10,40,0.7)] sm:p-8 ${className}`}
+      className={`rounded-3xl bg-white p-6 text-ink shadow-[0_30px_60px_-30px_rgba(8,50,130,0.6)] sm:p-8 ${className}`}
     >
       {children}
     </div>
@@ -185,7 +185,7 @@ function TurnProgress({ session, current }: { session: InterviewSession; current
                 aria-hidden
                 className={`block h-2 rounded-full ${state === 'done' ? 'bg-sky' : state === 'now' ? 'bg-white' : 'bg-white/20'}`}
               />
-              <span className="mt-1.5 block text-xs text-white/75 tabular-nums">
+              <span className="mt-1.5 block text-xs text-white/90 tabular-nums">
                 {state === 'done' ? `${turn!.aiScore} puan` : state === 'now' ? 'Şimdi' : `${number}. soru`}
               </span>
             </li>
@@ -232,7 +232,7 @@ function FeedbackCard({
   return (
     <section
       aria-labelledby="geri-bildirim"
-      className={`rounded-3xl bg-white p-6 text-ink shadow-[0_30px_70px_-30px_rgba(3,10,40,0.7)] ${className}`}
+      className={`rounded-3xl bg-white p-6 text-ink shadow-[0_30px_60px_-30px_rgba(8,50,130,0.6)] ${className}`}
     >
       <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
         <Score value={turn.aiScore} />
@@ -288,7 +288,7 @@ function QuestionCard({ turn }: { turn: InterviewTurn }) {
   return (
     <section aria-labelledby="soru" className="mt-12">
       <div className="flex flex-wrap items-center gap-3">
-        <h2 id="soru" className="text-sm font-semibold text-white/75">
+        <h2 id="soru" className="text-sm font-semibold text-white/90">
           {turn.turnNumber}. soru
         </h2>
         <DifficultyBadge level={turn.difficulty} />
@@ -297,7 +297,7 @@ function QuestionCard({ turn }: { turn: InterviewTurn }) {
         {turn.questionText}
       </p>
       {turn.referencedCvProject && (
-        <p className="mt-3 text-sm text-white/75">CV’ndeki şu projeden: {turn.referencedCvProject}</p>
+        <p className="mt-3 text-sm text-white/90">CV’ndeki şu projeden: {turn.referencedCvProject}</p>
       )}
     </section>
   )
@@ -356,7 +356,7 @@ function AnswerForm({
     <form
       noValidate
       onSubmit={send}
-      className="mt-8 rounded-3xl bg-white p-6 text-ink shadow-[0_30px_70px_-30px_rgba(3,10,40,0.7)] sm:p-8"
+      className="mt-8 rounded-3xl bg-white p-6 text-ink shadow-[0_30px_60px_-30px_rgba(8,50,130,0.6)] sm:p-8"
     >
       <label htmlFor="cevap" className="mb-1.5 block text-sm font-semibold">
         Cevabın
@@ -433,13 +433,13 @@ function FinalReport({ session }: { session: InterviewSession }) {
           <h1 id="rapor" className="text-4xl font-bold sm:text-5xl">
             Mülakat raporu
           </h1>
-          <p className="mt-3 max-w-prose text-lg leading-relaxed text-white/85">
+          <p className="mt-3 max-w-prose text-lg leading-relaxed text-white/90">
             {session.summaryFeedback ?? 'Beş sorunun ortalamasına göre genel puanın.'}
           </p>
         </div>
       </div>
 
-      <div className="mt-10 rounded-3xl bg-white p-6 text-ink shadow-[0_30px_70px_-30px_rgba(3,10,40,0.7)] sm:p-8">
+      <div className="mt-10 rounded-3xl bg-white p-6 text-ink shadow-[0_30px_60px_-30px_rgba(8,50,130,0.6)] sm:p-8">
         <h2 className="font-semibold">
           {session.sharedWithRecruiter ? 'Rapor İK ile paylaşıldı' : 'Raporu İK ile paylaş'}
         </h2>

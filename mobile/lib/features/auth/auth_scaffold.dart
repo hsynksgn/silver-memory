@@ -32,6 +32,7 @@ class AuthScaffold extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               HeroBand(
+                curved: false,
                 padding: EdgeInsets.fromLTRB(24, MediaQuery.paddingOf(context).top + 16, 24, 56),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

@@ -46,10 +46,10 @@ export function AppLayout() {
       >
         İçeriğe geç
       </a>
-      {/* Üst çubuk sayfa bandıyla aynı koyu mavide: ikisi tek bir başlık alanı gibi okunur */}
-      <header className="bg-ink text-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-3 px-5 py-3.5 sm:px-8">
-          <Logo />
+      {/* Beyaz üst çubuk: altındaki azur bandı öne çıkarır; etkin menü öğesi açık mavi hap */}
+      <header className="sticky top-0 z-20 border-b border-rule bg-sheet/90 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-3 px-5 py-3 sm:px-8">
+          <Logo className="text-ink" />
           <nav aria-label="Ana menü" className="flex flex-wrap gap-1">
             {NAV_ITEMS[session.user.role].map((item) => (
               <NavLink
@@ -57,7 +57,7 @@ export function AppLayout() {
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) =>
-                  `rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors ${isActive ? 'bg-white text-brand-deep' : 'text-white/75 hover:bg-white/10 hover:text-white'}`
+                  `rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors ${isActive ? 'bg-ice text-brand-deep' : 'text-ink-soft hover:bg-paper hover:text-ink'}`
                 }
               >
                 {item.label}
@@ -66,7 +66,7 @@ export function AppLayout() {
           </nav>
           <div className="ml-auto flex items-center gap-5 text-sm">
             <LiveIndicator status={status} />
-            <span className="hidden items-center gap-2 text-white/85 sm:inline-flex">
+            <span className="hidden items-center gap-2 text-ink sm:inline-flex">
               <span
                 aria-hidden
                 className="grid size-7 place-items-center rounded-full bg-gradient-to-br from-sky to-brand text-xs font-bold text-white"
@@ -78,7 +78,7 @@ export function AppLayout() {
             <button
               type="button"
               onClick={() => signOut('manual')}
-              className="font-semibold text-white underline-offset-4 hover:underline"
+              className="rounded-full px-3 py-1.5 font-semibold text-brand-deep hover:bg-ice"
             >
               Çıkış yap
             </button>
@@ -147,9 +147,9 @@ const SHORT_TEXT: Record<SseStatus, string> = {
 
 /** Analiz sonuçlarının anında gelip gelmeyeceğini gösterir; koptuğunda kullanıcı sayfayı yenilemesi gerektiğini anlar. */
 function LiveIndicator({ status }: { status: SseStatus }) {
-  const color = status === 'open' ? 'bg-emerald-400' : status === 'closed' ? 'bg-white/40' : 'bg-sky'
+  const color = status === 'open' ? 'bg-emerald-500' : status === 'closed' ? 'bg-ink-faint' : 'bg-sky'
   return (
-    <span className="flex items-center gap-2 text-white/75" title={STATUS_TEXT[status]}>
+    <span className="flex items-center gap-2 text-ink-soft" title={STATUS_TEXT[status]}>
       <span aria-hidden className="relative flex size-2">
         {status === 'open' && (
           <span className={`absolute inset-0 rounded-full ${color} opacity-60 motion-safe:animate-ping`} />

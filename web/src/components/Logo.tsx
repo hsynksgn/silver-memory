@@ -15,7 +15,7 @@ export function Logo({ className = '' }: { className?: string }) {
         <path
           d="M13 3 A10 10 0 1 1 4.3 18"
           fill="none"
-          stroke="#2fa4ff"
+          stroke="#4fb3ff"
           strokeWidth="4"
           strokeLinecap="round"
         />

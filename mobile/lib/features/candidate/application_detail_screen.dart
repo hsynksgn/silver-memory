@@ -198,7 +198,7 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
                 const SizedBox(height: 6),
                 Text(
                   '${formatDate(detail.appliedAt)} tarihinde başvurdun',
-                  style: const TextStyle(color: Colors.white70, fontSize: 13),
+                  style: const TextStyle(color: Color(0xEBFFFFFF), fontSize: 13),
                 ),
               ],
             ),

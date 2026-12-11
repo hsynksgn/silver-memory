@@ -1,27 +1,30 @@
 import 'package:flutter/material.dart';
 
-/// Marka renkleri: web uygulamasıyla aynı mavi-beyaz palet (web/src/index.css `@theme`).
+/// Marka renkleri: web uygulamasıyla aynı "canlı azur" palet (web/src/index.css `@theme`).
 abstract final class AppColors {
-  /// Lacivert metin ve koyu yüzeyler.
-  static const ink = Color(0xFF0A1A44);
-  static const inkSoft = Color(0xFF44527A);
-  static const inkFaint = Color(0xFF7D89AA);
+  /// Yumuşak lacivert metin.
+  static const ink = Color(0xFF13294B);
+  static const inkSoft = Color(0xFF4A6185);
+  static const inkFaint = Color(0xFF7A8CAB);
 
-  /// Elektrik mavisi: eylemler ve veriler.
-  static const brand = Color(0xFF1D4FF5);
-  static const brandDeep = Color(0xFF0B2A8A);
+  /// Azur: eylemler ve veriler (beyaz zeminde küçük metinde de 4.5:1).
+  static const brand = Color(0xFF1A73E8);
+  static const brandDeep = Color(0xFF0F5BC4);
 
   /// Gök mavisi: geçişler ve vurgular.
-  static const sky = Color(0xFF2FA4FF);
+  static const sky = Color(0xFF4FB3FF);
 
-  /// Açık mavi yüzeyler ve "eşleşen" işaretleri.
-  static const ice = Color(0xFFE8F0FF);
-  static const marker = Color(0xFFCFE1FF);
+  /// Açık mavi yüzeyler.
+  static const ice = Color(0xFFE6F2FF);
+
+  /// Fosforlu kalem: yalnızca "eşleşen" içerik (CV'de bulunan yetkinlik) zemini ve üstündeki metin.
+  static const marker = Color(0xFFFFF1A8);
+  static const markerInk = Color(0xFF5C4500);
 
   /// Sayfa zemini, kart yüzeyi, ayırıcı çizgiler.
-  static const paper = Color(0xFFF4F7FF);
+  static const paper = Color(0xFFF2F8FF);
   static const sheet = Color(0xFFFFFFFF);
-  static const rule = Color(0xFFDBE3F4);
+  static const rule = Color(0xFFE1ECFA);
 
   static const danger = Color(0xFFC62E3A);
   static const success = Color(0xFF138A5B);
@@ -134,10 +137,13 @@ ThemeData buildTheme() {
     checkboxTheme: CheckboxThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5))),
     cardTheme: CardThemeData(
       color: AppColors.sheet,
-      elevation: 0,
+      // Hafif mavi gölge: kartlar azur bandın ve açık zeminin üstünde yüzer
+      elevation: 3,
+      shadowColor: AppColors.brand.withValues(alpha: 0.22),
+      surfaceTintColor: Colors.transparent,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
         side: const BorderSide(color: AppColors.rule),
       ),
     ),

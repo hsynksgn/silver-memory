@@ -5,32 +5,48 @@ import 'package:flutter/material.dart';
 import '../core/sse/sse_client.dart';
 import 'theme.dart';
 
-/// Sayfaları açan koyu mavi bant: lacivertten elektrik mavisine degrade, üstünde ince nokta dokusu ve sağ üstte
-/// gök mavisi bir parıltı. Web'deki `.hero-band` ile aynı görsel kimlik.
+/// Sayfaları açan azur bant: azurdan gök mavisine parlak degrade, sağda iki yumuşak ışık halkası ve kavisli alt
+/// köşeler. Web'deki `.hero-band` + `.hero-curve` ile aynı görsel kimlik. Metin solda, rengin en koyu olduğu yerde.
 class HeroBand extends StatelessWidget {
-  const HeroBand({super.key, required this.child, this.padding = const EdgeInsets.fromLTRB(24, 16, 24, 32)});
+  const HeroBand({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.fromLTRB(24, 16, 24, 32),
+    this.curved = true,
+  });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
 
+  /// Alt köşeler kavisli mi. Üstüne kendi yuvarlak köşeli yaprağı binen ekranlarda (giriş) kapatılır; yoksa iki
+  /// kavis çakışıp köşelerde çıkıntı bırakır.
+  final bool curved;
+
+  static const _curve = BorderRadius.vertical(bottom: Radius.circular(32));
+
   @override
   Widget build(BuildContext context) {
+    final radius = curved ? _curve : BorderRadius.zero;
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
+        borderRadius: radius,
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.ink, AppColors.brandDeep, AppColors.brand],
-          stops: [0, 0.55, 1],
+          colors: [Color(0xFF1667DC), AppColors.brand, Color(0xFF3A9CFF), Color(0xFF5EC0FF)],
+          stops: [0, 0.38, 0.75, 1],
         ),
       ),
-      child: CustomPaint(
-        painter: const _DotTexturePainter(),
-        child: Padding(
-          padding: padding,
-          child: DefaultTextStyle.merge(
-            style: const TextStyle(color: Colors.white),
-            child: child,
+      child: ClipRRect(
+        borderRadius: radius,
+        child: CustomPaint(
+          painter: const _GlowPainter(),
+          child: Padding(
+            padding: padding,
+            child: DefaultTextStyle.merge(
+              style: const TextStyle(color: Colors.white),
+              child: child,
+            ),
           ),
         ),
       ),
@@ -38,30 +54,35 @@ class HeroBand extends StatelessWidget {
   }
 }
 
-class _DotTexturePainter extends CustomPainter {
-  const _DotTexturePainter();
+/// Bandın sağındaki yumuşak ışık halkaları: düz bir renk alanını canlı ve derinlikli gösterir.
+class _GlowPainter extends CustomPainter {
+  const _GlowPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Sağ üstte gök mavisi parıltı
-    final glowCenter = Offset(size.width * 0.9, size.height * 0.05);
-    final glowRadius = max(size.width, size.height) * 0.7;
+    final glow = Offset(size.width, 0);
+    final glowRadius = max(size.width, size.height) * 0.75;
     canvas.drawCircle(
-      glowCenter,
+      glow,
       glowRadius,
       Paint()
         ..shader = RadialGradient(
-          colors: [AppColors.sky.withValues(alpha: 0.45), AppColors.sky.withValues(alpha: 0)],
-        ).createShader(Rect.fromCircle(center: glowCenter, radius: glowRadius)),
+          colors: [
+            const Color(0xFF7FD0FF).withValues(alpha: 0.55),
+            const Color(0xFF7FD0FF).withValues(alpha: 0),
+          ],
+        ).createShader(Rect.fromCircle(center: glow, radius: glowRadius)),
     );
-    // Nokta dokusu: dekor değil, bandı düz bir renk alanından ayırır
-    final dot = Paint()..color = Colors.white.withValues(alpha: 0.08);
-    const spacing = 18.0;
-    for (var y = spacing / 2; y < size.height; y += spacing) {
-      for (var x = spacing / 2; x < size.width; x += spacing) {
-        canvas.drawCircle(Offset(x, y), 1, dot);
-      }
-    }
+    canvas.drawCircle(
+      Offset(size.width * 0.88, size.height * 0.16),
+      min(64, size.height * 0.3),
+      Paint()..color = Colors.white.withValues(alpha: 0.16),
+    );
+    canvas.drawCircle(
+      Offset(size.width * 1.02, size.height * 0.9),
+      min(120, size.height * 0.55),
+      Paint()..color = Colors.white.withValues(alpha: 0.10),
+    );
   }
 
   @override
@@ -214,8 +235,8 @@ class LiveIndicator extends StatelessWidget {
   Widget build(BuildContext context) {
     final (label, color) = switch (status) {
       SseStatus.open => ('Canlı', const Color(0xFF34D399)),
-      SseStatus.connecting || SseStatus.reconnecting => ('Bağlanıyor', AppColors.sky),
-      SseStatus.closed => ('Çevrimdışı', Colors.white38),
+      SseStatus.connecting || SseStatus.reconnecting => ('Bağlanıyor', Colors.white),
+      SseStatus.closed => ('Çevrimdışı', Colors.white54),
     };
     return Semantics(
       label: 'Canlı bildirim: $label',
@@ -223,9 +244,9 @@ class LiveIndicator extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.1),
+          color: Colors.white.withValues(alpha: 0.2),
           borderRadius: BorderRadius.circular(99),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

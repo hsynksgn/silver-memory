@@ -191,7 +191,7 @@ class ActiveBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = active ? AppColors.success : (onDark ? Colors.white70 : AppColors.inkFaint);
+    final color = active ? AppColors.success : (onDark ? Color(0xEBFFFFFF) : AppColors.inkFaint);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

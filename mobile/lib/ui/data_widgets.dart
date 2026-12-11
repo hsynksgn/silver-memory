@@ -27,7 +27,7 @@ class ScoreRing extends StatelessWidget {
   final int? score;
   final double size;
 
-  /// Koyu bant üzerinde beyaz metin ve şeffaf iz.
+  /// Azur bant üzerinde: halka beyaz bir diskin içinde durur (bandın açık ucunda da okunsun diye).
   final bool onDark;
 
   /// Ekran okuyucu için ad (ör. "Uyum puanı").
@@ -36,21 +36,36 @@ class ScoreRing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final value = score?.clamp(0, 100);
-    final textColor = onDark ? Colors.white : AppColors.ink;
     return Semantics(
       label: '${label ?? 'Puan'}: ${value == null ? 'henüz yok' : '100 üzerinden $value'}',
       excludeSemantics: true,
-      child: SizedBox.square(
-        dimension: size,
+      child: Container(
+        width: size,
+        height: size,
+        padding: onDark ? EdgeInsets.all(size * 0.08) : EdgeInsets.zero,
+        decoration: onDark
+            ? BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white.withValues(alpha: 0.35), width: 4),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF0A3C96).withValues(alpha: 0.35),
+                    blurRadius: 24,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
+              )
+            : null,
         child: CustomPaint(
-          painter: _RingPainter(fraction: (value ?? 0) / 100, onDark: onDark),
+          painter: _RingPainter(fraction: (value ?? 0) / 100),
           child: Center(
             child: Text(
               value == null ? '–' : '$value',
               style: TextStyle(
-                color: textColor,
+                color: AppColors.ink,
                 fontWeight: FontWeight.w800,
-                fontSize: size * 0.32,
+                fontSize: size * (onDark ? 0.27 : 0.32),
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
@@ -62,10 +77,9 @@ class ScoreRing extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  const _RingPainter({required this.fraction, required this.onDark});
+  const _RingPainter({required this.fraction});
 
   final double fraction;
-  final bool onDark;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -74,7 +88,7 @@ class _RingPainter extends CustomPainter {
     final track = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
-      ..color = onDark ? Colors.white.withValues(alpha: 0.18) : AppColors.ice;
+      ..color = AppColors.ice;
     canvas.drawArc(rect, 0, 2 * pi, false, track);
     if (fraction <= 0) return;
     final arc = Paint()
@@ -89,7 +103,7 @@ class _RingPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_RingPainter old) => old.fraction != fraction || old.onDark != onDark;
+  bool shouldRepaint(_RingPainter old) => old.fraction != fraction;
 }
 
 /// Başvuru durum rozeti. Renk yanında metin de vardır: durum yalnızca renkle anlatılmaz.
@@ -154,13 +168,14 @@ class SkillChips extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
               color: marked ? AppColors.marker : (missing ? AppColors.sheet : AppColors.ice),
-              borderRadius: BorderRadius.circular(8),
-              border: missing ? Border.all(color: AppColors.inkFaint.withValues(alpha: 0.5)) : null,
+              borderRadius: BorderRadius.circular(999),
+              // Eksik yetkinlik: içi boş, gök mavisi çerçeveli hap (web'deki kesik çizgili hap)
+              border: missing ? Border.all(color: AppColors.sky, width: 1.2) : null,
             ),
             child: Text(
               skill,
               style: TextStyle(
-                color: missing ? AppColors.inkSoft : AppColors.ink,
+                color: marked ? AppColors.markerInk : (missing ? AppColors.brandDeep : AppColors.ink),
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),

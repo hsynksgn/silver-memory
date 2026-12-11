@@ -164,7 +164,7 @@ class _InterviewScreenState extends State<InterviewScreen> {
                       session.sharedWithRecruiter
                           ? 'Rapor İK ile paylaşıldı.'
                           : 'Rapor yalnızca sana görünür.',
-                      style: const TextStyle(color: Colors.white70),
+                      style: const TextStyle(color: Color(0xEBFFFFFF)),
                     ),
                   ),
                 ],
@@ -297,7 +297,7 @@ class _TurnProgress extends StatelessWidget {
           if (minutes != null && session.status == InterviewStatus.inProgress)
             Text(
               '$minutes dk kaldı',
-              style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w600),
+              style: const TextStyle(color: Color(0xEBFFFFFF), fontWeight: FontWeight.w600),
             ),
         ],
       ),

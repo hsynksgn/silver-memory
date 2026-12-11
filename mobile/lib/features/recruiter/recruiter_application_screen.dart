@@ -149,7 +149,7 @@ class _RecruiterApplicationScreenState extends State<RecruiterApplicationScreen>
                 const SizedBox(height: 6),
                 Text(
                   '${detail.source.label} · ${formatDate(detail.appliedAt)}',
-                  style: const TextStyle(color: Colors.white70, fontSize: 13),
+                  style: const TextStyle(color: Color(0xEBFFFFFF), fontSize: 13),
                 ),
                 if (detail.candidateEmail != null)
                   SelectableText(
