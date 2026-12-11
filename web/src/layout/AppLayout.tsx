@@ -69,7 +69,7 @@ export function AppLayout() {
             <span className="hidden items-center gap-2 text-ink sm:inline-flex">
               <span
                 aria-hidden
-                className="grid size-7 place-items-center rounded-full bg-gradient-to-br from-sky to-brand text-xs font-bold text-white"
+                className="grid size-7 place-items-center rounded-full bg-gradient-to-br from-brand to-brand-deep text-xs font-bold text-white"
               >
                 {initials(session.user.fullName)}
               </span>

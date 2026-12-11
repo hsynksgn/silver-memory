@@ -73,7 +73,7 @@ export function RegisterPage() {
       <h1 className="text-4xl font-bold">Hesap oluştur</h1>
       <p className="mt-2 text-ink-soft">
         Zaten hesabın var mı?{' '}
-        <Link to="/giris" className="font-semibold text-brand underline underline-offset-4">
+        <Link to="/giris" className="font-semibold text-brand-deep underline underline-offset-4">
           Giriş yap
         </Link>
       </p>

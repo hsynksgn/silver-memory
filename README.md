@@ -247,7 +247,7 @@ npm run lint      # ESLint
 npm run build     # TypeScript kontrolü + üretim derlemesi
 ```
 
-Faz 5c ve mavi-beyaz yeniden tasarım sonunda: **108 web testi** (13 dosya), hepsi geçiyor.
+"Canlı azur" tasarımı ve hata ekranı sonrasında: **111 web testi** (14 dosya), hepsi geçiyor.
 
 Mobil testler (birim + widget; ağ ve SSE sahte, backend gerekmez):
 
@@ -264,7 +264,7 @@ eşiği dahil; `REQUIRE_DB_TESTS=true` ile veritabanı testleri atlanamaz), web 
 mobil (`dart format`, `flutter analyze`, `flutter test`). AI çağrıları testlerde sahte olduğu için gizli anahtar
 gerekmez. Kapsam raporu çalıştırmanın "Artifacts" bölümünden indirilebilir.
 
-Faz 6 sonunda: **64 mobil test** (9 dosya), hepsi geçiyor.
+"Canlı azur" tasarımı ve dar ekran testi sonrasında: **68 mobil test** (10 dosya), hepsi geçiyor. Dar ekran testi (`test/features/narrow_screen_test.dart`) 320 px genişlik ve %130 yazı boyutunda gerçek yazı tipleriyle taşma arar.
 
 ## Güvenlik
 

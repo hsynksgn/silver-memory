@@ -93,7 +93,7 @@ export function Roadmap({ weeks }: { weeks: RoadmapWeek[] | null }) {
               {week.weekNumber}
             </span>
             <div className="h-full rounded-2xl bg-ice/70 p-5">
-              <p aria-hidden className="text-xs font-semibold text-brand">
+              <p aria-hidden className="text-xs font-semibold text-brand-deep">
                 {week.weekNumber}. hafta
               </p>
               <h3 className="mt-1 font-display text-lg font-semibold leading-6">

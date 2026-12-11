@@ -15,7 +15,7 @@ Spring Boot backend + React web + Flutter mobil.
   **Faz 5 (React web) tamamlandı:** 5a (altyapı, giriş/kayıt, oturum, useSse), 5b (İK paneli: `/ik` altındaki
   ilan, yükleme, karşılaştırma, havuz, başvuru detayı ekranları) ve 5c (aday paneli: `/aday` altında öneriler,
   ilanlar ve başvuru, başvurularım, kariyer yol haritası, hızlı analiz, ayarlar/verilerim; tam ekran mülakat
-  simülatörü `/aday/mulakat/:id`) tamamlandı, 108 web testi geçiyor. Proje doğrulama soruları adaya
+  simülatörü `/aday/mulakat/:id`) tamamlandı, 111 web testi geçiyor. Proje doğrulama soruları adaya
   yalnızca hızlı analizde gösterilir, başvuru sayfasında gösterilmez (kullanıcı kararı).
   5d: `web/Dockerfile` (Node build → root olmayan Nginx, 8080), `web/nginx/default.conf` (/api ve SSE proxy,
   SPA yönlendirmesi, CSP ve güvenlik header'ları; X-Forwarded-For istemciden alınmaz, `$remote_addr` yazılır),
@@ -24,7 +24,7 @@ Spring Boot backend + React web + Flutter mobil.
   **Faz 6 (Flutter mobil) tamamlandı:** 6a (proje, tema, dio + JWT, oturum, giriş/kayıt + rıza, SSE istemcisi)
   ve 6b (aday ekranları: alt gezinmeli `CandidateHome`, öneriler, ilanlar + PDF başvuru, başvurularım, başvuru detayı
   + yol haritası kartları, geri çekme, mülakat + rapor paylaşımı, profil CV'si) ve 6c (İK ekranları: `RecruiterHome` ilan listesi, ilan ekranı: istatistik + puan dağılımı + puana
-  göre adaylar + ilanı kapatma, aday ekranı: karar + doğrulama soruları + paylaşılan raporlar) tamamlandı, 64 mobil
+  göre adaylar + ilanı kapatma, aday ekranı: karar + doğrulama soruları + paylaşılan raporlar) tamamlandı, 68 mobil
   test geçiyor. Proje doğrulama soruları mobilde de adaya gösterilmez (İK ekranında gösterilir). İlan oluşturma
   ve toplu yükleme mobilde yok (spesifikasyon Bölüm 9 kapsamı dışında); web panelinde.
 - Fazlar sırayla yapılır. Bir faz bitmeden sonrakine geçme.
@@ -58,7 +58,10 @@ Spring Boot backend + React web + Flutter mobil.
   üstüne biner; mülakat ekranı `.stage-band`. Puanlar `ScoreRing` (imza öğe; bant üstünde beyaz disk içinde);
   grafikler `components/viz.tsx` (tek ton mavi, ekran okuyucu tablosu, ek kütüphane yok). Sarı fosforlu `marker`
   (metni `marker-ink`) yalnızca "eşleşen" içerik içindir, dekor değildir; eksik yetkinlik kesik çizgili gök mavisi hap.
-  Koyu bant tonlarına geri dönme. Başlık fontu Bricolage Grotesque, metin Public Sans.
+  Koyu bant tonlarına geri dönme; ama bant beyaz metnin geçtiği her yerde 4.5:1 kontrastı korur (açık ton yalnızca
+  sağ üst köşe ışığında). Açık zeminde küçük bağlantı/metin `brand-deep`. Başlık fontu Bricolage Grotesque, metin Public Sans.
+- Kök rotada `errorElement: <RouteErrorPage />` var (Türkçe hata ekranı; yeni sürümden sonra indirilemeyen sayfa
+  parçasında "Sayfayı yenile" önerir). Yeni rotalar bu kökün `children`'ına eklenir.
 
 ## Mobil (Faz 6) kuralları
 - Klasör: `mobile/` (paket adı `ai_hire_mobile`). Flutter 3.41 / Dart 3.11, Material 3; spesifikasyondaki paketler:
@@ -80,6 +83,8 @@ Spring Boot backend + React web + Flutter mobil.
   `StatusChip`, `SkillChips`, yükleniyor/hata/boş). Uç metotları `ApiClient` uzantıları (`lib/core/api/candidate_api.dart`, `recruiter_api.dart`);
   mülakat raporu parçaları `lib/features/interview/interview_widgets.dart` (aday ve İK ortak);
   PDF seçimi `PdfPicker` üzerinden (testte sahte).
+- Dar ekran testi `test/features/narrow_screen_test.dart` (320 px, yazı ölçeği 1.0 ve 1.3, gömülü yazı tipleri
+  yüklenerek): yeni ekran eklenince buraya da eklenmeli. Satırlarda sabit `Row` yerine sığmazsa `Wrap`/`Flexible`.
 - Widget testinde dönen gösterge (analiz sürüyor) varken `pumpAndSettle` bitmez; o adımlarda kareleri elle ilerlet.
 - Her yeni ekran için widget testi: `test/support/fakes.dart` (`TestApp`, `FakeAdapter`); ağ/SSE sahte. Komutlar `mobile` klasöründe: `flutter analyze`, `flutter test`,
   `dart format --set-exit-if-changed lib test` (satır uzunluğu 110).

@@ -68,7 +68,10 @@ export function MyJobsPage() {
         ) : jobs.data.content.length === 0 ? (
           <EmptyState title="Henüz ilanın yok">
             İlan oluşturduğunda adaylar başvurabilir, sen de elindeki CV’leri toplu yükleyip puanlatabilirsin.{' '}
-            <Link to="/ik/ilanlar/yeni" className="font-semibold text-brand underline underline-offset-4">
+            <Link
+              to="/ik/ilanlar/yeni"
+              className="font-semibold text-brand-deep underline underline-offset-4"
+            >
               İlk ilanını oluştur
             </Link>
           </EmptyState>
@@ -90,7 +93,7 @@ export function MyJobsPage() {
 function JobRow({ item: { job, applicationCount }, most }: { item: RecruiterJob; most: number }) {
   const extraSkills = job.requiredSkills.length - 4
   return (
-    <li className="panel group relative flex min-w-0 flex-col gap-4 p-6 transition-shadow hover:shadow-[0_20px_45px_-25px_rgba(29,79,245,0.55)]">
+    <li className="panel group relative flex min-w-0 flex-col gap-4 p-6 transition-shadow hover:shadow-[0_20px_45px_-25px_rgba(26,115,232,0.55)]">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <Link

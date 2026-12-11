@@ -148,7 +148,7 @@ export function ApplicationsTab() {
           ) : (
             <EmptyState title="Henüz başvuru yok">
               Adaylar ilana başvurdukça burada görünür. Elindeki CV’leri{' '}
-              <Link to="yukle" className="font-semibold text-brand underline underline-offset-4">
+              <Link to="yukle" className="font-semibold text-brand-deep underline underline-offset-4">
                 toplu yükleyerek
               </Link>{' '}
               hemen puanlatabilirsin.

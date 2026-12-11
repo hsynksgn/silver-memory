@@ -56,7 +56,7 @@ function EmptyArt() {
       <circle cx="16" cy="60" r="8" fill="#1a73e8" />
       <circle cx="44" cy="22" r="6" fill="#4fb3ff" />
       <circle cx="74" cy="48" r="9" fill="#ffffff" stroke="#1a73e8" strokeWidth="2" />
-      <circle cx="98" cy="16" r="5" fill="#cfe1ff" />
+      <circle cx="98" cy="16" r="5" fill="#e6f2ff" />
     </svg>
   )
 }

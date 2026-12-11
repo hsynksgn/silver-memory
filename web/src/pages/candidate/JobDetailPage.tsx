@@ -32,11 +32,11 @@ function ClosedJob() {
       <PageBody>
         <EmptyState title="Bu ilan kapandı ya da kaldırıldı">
           Yeni başvuru alınmıyor. Daha önce başvurduysan sonucun{' '}
-          <Link to="/aday/basvurular" className="font-semibold text-brand underline underline-offset-4">
+          <Link to="/aday/basvurular" className="font-semibold text-brand-deep underline underline-offset-4">
             Başvurularım
           </Link>
           ’da duruyor; açık ilanlar için{' '}
-          <Link to="/aday/ilanlar" className="font-semibold text-brand underline underline-offset-4">
+          <Link to="/aday/ilanlar" className="font-semibold text-brand-deep underline underline-offset-4">
             ilanlara
           </Link>{' '}
           göz at.
@@ -93,7 +93,7 @@ function ApplyPanel({ job }: { job: Job }) {
   return (
     <section
       aria-labelledby="basvur"
-      className="panel border-brand/30 p-6 shadow-[0_24px_50px_-30px_rgba(29,79,245,0.7)] sm:p-8"
+      className="panel border-brand/30 p-6 shadow-[0_24px_50px_-30px_rgba(26,115,232,0.7)] sm:p-8"
     >
       <h2 id="basvur" className="text-2xl font-bold">
         Başvur

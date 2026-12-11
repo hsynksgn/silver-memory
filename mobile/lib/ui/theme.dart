@@ -5,7 +5,7 @@ abstract final class AppColors {
   /// Yumuşak lacivert metin.
   static const ink = Color(0xFF13294B);
   static const inkSoft = Color(0xFF4A6185);
-  static const inkFaint = Color(0xFF7A8CAB);
+  static const inkFaint = Color(0xFF5D7091);
 
   /// Azur: eylemler ve veriler (beyaz zeminde küçük metinde de 4.5:1).
   static const brand = Color(0xFF1A73E8);
@@ -130,7 +130,8 @@ ThemeData buildTheme() {
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: AppColors.brand,
+        // Açık zeminde azur küçük metin 4.2:1'de kalıyor; bağlantılar koyu azur (6:1)
+        foregroundColor: AppColors.brandDeep,
         textStyle: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
       ),
     ),

@@ -147,10 +147,13 @@ class _JobCard extends StatelessWidget {
                     Text(job.title, style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                     Text(job.companyName, style: textTheme.bodyMedium?.copyWith(color: AppColors.inkSoft)),
                     const SizedBox(height: 8),
-                    Row(
+                    // Büyük yazı ayarında dar ekranda tarih alt satıra iner
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 2,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         ActiveBadge(active: job.active),
-                        const SizedBox(width: 10),
                         Text(
                           formatDate(job.createdAt),
                           style: textTheme.bodySmall?.copyWith(color: AppColors.inkFaint),

@@ -4,7 +4,7 @@ export type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger'
 
 const buttonStyles: Record<ButtonVariant, string> = {
   primary:
-    'bg-brand text-sheet shadow-[0_8px_20px_-8px_rgba(29,79,245,0.7)] hover:bg-brand-deep disabled:bg-brand/45 disabled:shadow-none',
+    'bg-brand text-sheet shadow-[0_8px_20px_-8px_rgba(26,115,232,0.7)] hover:bg-brand-deep disabled:bg-brand/45 disabled:shadow-none',
   secondary:
     'border border-brand/25 bg-sheet text-brand-deep hover:border-brand hover:bg-ice disabled:text-ink-faint',
   quiet: 'text-brand underline-offset-4 hover:text-brand-deep hover:underline',

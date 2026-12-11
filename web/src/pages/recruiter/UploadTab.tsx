@@ -174,7 +174,7 @@ function UploadForm({
                 <button
                   type="button"
                   onClick={() => setFiles(files.filter((f) => f !== file))}
-                  className="font-semibold text-brand underline-offset-4 hover:underline"
+                  className="font-semibold text-brand-deep underline-offset-4 hover:underline"
                   aria-label={`${file.name} dosyasını listeden çıkar`}
                 >
                   Çıkar

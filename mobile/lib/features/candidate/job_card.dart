@@ -101,7 +101,7 @@ class SimilarityBadge extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(colors: [AppColors.brand, AppColors.sky]),
+          gradient: const LinearGradient(colors: [AppColors.brandDeep, AppColors.brand]),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Column(

@@ -78,7 +78,7 @@ export function JobSearchPage() {
               {jobs.data.content.map((job) => (
                 <li
                   key={job.id}
-                  className="panel group relative flex flex-col p-6 transition-shadow hover:shadow-[0_20px_45px_-25px_rgba(29,79,245,0.55)]"
+                  className="panel group relative flex flex-col p-6 transition-shadow hover:shadow-[0_20px_45px_-25px_rgba(26,115,232,0.55)]"
                 >
                   <div className="flex items-start justify-between gap-4">
                     <Link

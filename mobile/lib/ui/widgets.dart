@@ -33,8 +33,9 @@ class HeroBand extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF1667DC), AppColors.brand, Color(0xFF3A9CFF), Color(0xFF5EC0FF)],
-          stops: [0, 0.38, 0.75, 1],
+          // Beyaz metnin geçtiği her yerde kontrast en az 4.5:1 (WCAG AA); açık ton yalnızca köşe ışığında
+          colors: [Color(0xFF1257CC), Color(0xFF1667DC), Color(0xFF1A6FE2)],
+          stops: [0, 0.5, 1],
         ),
       ),
       child: ClipRRect(
@@ -60,28 +61,30 @@ class _GlowPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // Sağ üst köşe ışığı: orada yalnızca kendi zemini olan rozet ve avatar var, metin yok
     final glow = Offset(size.width, 0);
-    final glowRadius = max(size.width, size.height) * 0.75;
+    final glowRadius = min(size.width, size.height) * 0.7;
     canvas.drawCircle(
       glow,
       glowRadius,
       Paint()
         ..shader = RadialGradient(
           colors: [
-            const Color(0xFF7FD0FF).withValues(alpha: 0.55),
+            const Color(0xFF7FD0FF).withValues(alpha: 0.45),
             const Color(0xFF7FD0FF).withValues(alpha: 0),
           ],
         ).createShader(Rect.fromCircle(center: glow, radius: glowRadius)),
     );
     canvas.drawCircle(
-      Offset(size.width * 0.88, size.height * 0.16),
-      min(64, size.height * 0.3),
-      Paint()..color = Colors.white.withValues(alpha: 0.16),
+      Offset(size.width * 0.9, size.height * 0.12),
+      min(56, size.height * 0.25),
+      Paint()..color = Colors.white.withValues(alpha: 0.12),
     );
+    // Alt köşe halkası metnin altında, içerik kartlarının bindiği boşlukta kalır
     canvas.drawCircle(
-      Offset(size.width * 1.02, size.height * 0.9),
-      min(120, size.height * 0.55),
-      Paint()..color = Colors.white.withValues(alpha: 0.10),
+      Offset(size.width * 1.02, size.height * 1.15),
+      min(130, size.height * 0.5),
+      Paint()..color = Colors.white.withValues(alpha: 0.12),
     );
   }
 
@@ -244,7 +247,8 @@ class LiveIndicator extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.2),
+          // Köşe ışığının üstünde durduğu için zemin koyu mavi: beyaz yazı her durumda okunur
+          color: AppColors.brandDeep.withValues(alpha: 0.75),
           borderRadius: BorderRadius.circular(99),
           border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
         ),

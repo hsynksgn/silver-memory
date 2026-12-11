@@ -51,7 +51,7 @@ export function LoginPage() {
       <h1 className="text-4xl font-bold">Giriş yap</h1>
       <p className="mt-2 text-ink-soft">
         Hesabın yok mu?{' '}
-        <Link to="/kayit" className="font-semibold text-brand underline underline-offset-4">
+        <Link to="/kayit" className="font-semibold text-brand-deep underline underline-offset-4">
           Kayıt ol
         </Link>
       </p>

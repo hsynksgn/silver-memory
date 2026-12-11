@@ -66,7 +66,10 @@ export function RecommendationsPage() {
                 </ol>
                 <p>
                   Beklemek istemezsen{' '}
-                  <Link to="/aday/ilanlar" className="font-semibold text-brand underline underline-offset-4">
+                  <Link
+                    to="/aday/ilanlar"
+                    className="font-semibold text-brand-deep underline underline-offset-4"
+                  >
                     tüm ilanlara
                   </Link>{' '}
                   göz atabilirsin.
@@ -96,7 +99,7 @@ function Recommendations() {
     return (
       <EmptyState title="Şu an açık ilan yok">
         Yeni ilanlar açıldıkça burada görünür. Bu arada{' '}
-        <Link to="/aday/hizli-analiz" className="font-semibold text-brand underline underline-offset-4">
+        <Link to="/aday/hizli-analiz" className="font-semibold text-brand-deep underline underline-offset-4">
           başka bir sitedeki ilanı
         </Link>{' '}
         CV’nle karşılaştırabilirsin.
@@ -133,7 +136,7 @@ function RecommendationCard({
   const percent = Math.round(similarity * 100)
   return (
     <article
-      className={`panel group relative flex h-full flex-col gap-5 p-6 transition-shadow hover:shadow-[0_20px_45px_-25px_rgba(29,79,245,0.55)] ${
+      className={`panel group relative flex h-full flex-col gap-5 p-6 transition-shadow hover:shadow-[0_20px_45px_-25px_rgba(26,115,232,0.55)] ${
         featured ? 'sm:flex-row sm:items-center sm:p-8' : ''
       }`}
     >
@@ -150,7 +153,7 @@ function RecommendationCard({
             style={{ width: `${percent}%` }}
           />
         </span>
-        {featured && <p className="mt-2 text-xs font-semibold text-brand">Sana en yakın ilan</p>}
+        {featured && <p className="mt-2 text-xs font-semibold text-brand-deep">Sana en yakın ilan</p>}
       </div>
       <div className="min-w-0 flex-1">
         <h2 className={`font-bold ${featured ? 'text-2xl' : 'text-lg'}`}>

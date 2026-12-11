@@ -1,8 +1,9 @@
 /*
  * Tasarım temeli (Tailwind 4, CSS-first yapılandırma). "Canlı azur" yönü (kullanıcı kararı, 2026-12-12):
  * açık ve enerjik bir mavi kimlik. Yumuşak lacivert (`ink`) metin, azur (`brand`, beyaz zeminde küçük metinde
- * de 4.5:1) eylemler ve veriler, gök mavisi (`sky`) geçişler. Sayfalar azurdan gök mavisine giden, alt köşeleri
- * kavisli parlak bir bantla açılır; beyaz kartlar bandın üstüne hafif mavi gölgeyle biner.
+ * de 4.5:1) eylemler ve veriler, gök mavisi (`sky`) geçişler. Sayfalar alt köşeleri kavisli parlak azur bir bantla
+ * açılır (beyaz metnin geçtiği her yerde 4.5:1; açık ışık yalnızca sağ üst köşede); beyaz kartlar bandın üstüne
+ * hafif mavi gölgeyle biner. Küçük bağlantı metni açık zeminde `brand-deep` (azur açık zeminde 4.2:1'de kalır).
  * `marker` (sarı fosforlu kalem) yalnızca "eşleşen / işaretlenen" içerik içindir (CV'de bulunan yetkinlik); dekor değildir.
  */
 @import 'tailwindcss';
@@ -17,7 +18,7 @@
   --color-sheet: #ffffff;
   --color-ink: #13294b;
   --color-ink-soft: #4a6185;
-  --color-ink-faint: #7a8cab;
+  --color-ink-faint: #5d7091;
   --color-rule: #e1ecfa;
   --color-brand: #1a73e8;
   --color-brand-deep: #0f5bc4;
@@ -79,17 +80,19 @@
    * en koyu olduğu yerde durur (beyaz metin okunur kalsın). Alt köşeler kavisli: `.hero-curve`.
    */
   .hero-band {
+    /* Beyaz metnin geçtiği her yerde kontrast en az 4.5:1 (WCAG AA): degrade #1257cc → #1a6fe2 arasında kalır.
+       Canlılığı sağ üst köşedeki ışık ve halkalar verir; orada yalnızca büyük başlık ve puan diski bulunur. */
     background:
-      radial-gradient(circle at 88% 18%, rgb(255 255 255 / 0.22) 0 70px, transparent 71px),
-      radial-gradient(circle at 96% 85%, rgb(255 255 255 / 0.14) 0 130px, transparent 131px),
-      radial-gradient(90% 120% at 100% 0%, #7fd0ff 0%, transparent 60%),
-      linear-gradient(120deg, #1667dc 0%, #1a73e8 38%, #3a9cff 75%, #5ec0ff 100%);
+      radial-gradient(circle at 90% 16%, rgb(255 255 255 / 0.14) 0 64px, transparent 65px),
+      radial-gradient(circle at 98% 125%, rgb(255 255 255 / 0.12) 0 150px, transparent 151px),
+      radial-gradient(40% 70% at 100% 0%, rgb(127 208 255 / 0.45) 0%, transparent 70%),
+      linear-gradient(120deg, #1257cc 0%, #1667dc 50%, #1a6fe2 100%);
   }
-  /* Mülakat sahnesi: tüm sayfa zemini. Uzun soru metni geniş satıra yayıldığı için açık uç daha doygun. */
+  /* Mülakat sahnesi: tüm sayfa zemini. Uzun soru metni tüm genişliğe yayılır; açık uç da 4.5:1'in üstünde. */
   .stage-band {
     background:
-      radial-gradient(circle at 92% 8%, rgb(255 255 255 / 0.16) 0 110px, transparent 111px),
-      linear-gradient(160deg, #1561d4 0%, #1a73e8 55%, #2a86f5 100%);
+      radial-gradient(circle at 94% 6%, rgb(255 255 255 / 0.1) 0 100px, transparent 101px),
+      linear-gradient(160deg, #1257cc 0%, #1667dc 55%, #1a6fe2 100%);
   }
   .hero-curve {
     border-bottom-left-radius: 2.5rem;

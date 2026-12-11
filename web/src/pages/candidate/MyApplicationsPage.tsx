@@ -67,11 +67,11 @@ export function MyApplicationsPage() {
           <ErrorState error={applications.error} onRetry={() => applications.refetch()} />
         ) : applications.data.content.length === 0 ? (
           <EmptyState title="Henüz başvurun yok">
-            <Link to="/aday" className="font-semibold text-brand underline underline-offset-4">
+            <Link to="/aday" className="font-semibold text-brand-deep underline underline-offset-4">
               Sana özel ilanlara
             </Link>{' '}
             ya da{' '}
-            <Link to="/aday/ilanlar" className="font-semibold text-brand underline underline-offset-4">
+            <Link to="/aday/ilanlar" className="font-semibold text-brand-deep underline underline-offset-4">
               tüm ilanlara
             </Link>{' '}
             göz at.
@@ -82,7 +82,7 @@ export function MyApplicationsPage() {
               {applications.data.content.map((application) => (
                 <li
                   key={application.id}
-                  className="panel group relative flex flex-wrap items-center gap-x-8 gap-y-3 px-6 py-5 transition-shadow hover:shadow-[0_20px_45px_-25px_rgba(29,79,245,0.55)]"
+                  className="panel group relative flex flex-wrap items-center gap-x-8 gap-y-3 px-6 py-5 transition-shadow hover:shadow-[0_20px_45px_-25px_rgba(26,115,232,0.55)]"
                 >
                   {/* Dar ekranda başlık tam satır, durum ve puan altında */}
                   <div className="w-full min-w-0 sm:w-auto sm:flex-1">

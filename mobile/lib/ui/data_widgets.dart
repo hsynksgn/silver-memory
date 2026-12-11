@@ -115,7 +115,7 @@ class StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (background, foreground) = switch (status) {
-      ApplicationStatus.processing => (AppColors.ice, AppColors.brand),
+      ApplicationStatus.processing => (AppColors.ice, AppColors.brandDeep),
       ApplicationStatus.analyzed => (AppColors.sheet, AppColors.brandDeep),
       ApplicationStatus.failed => (const Color(0xFFFDECEE), AppColors.danger),
       ApplicationStatus.shortlisted => (const Color(0xFFE3F6EE), AppColors.success),
@@ -139,9 +139,14 @@ class StatusChip extends StatelessWidget {
             ),
             const SizedBox(width: 6),
           ],
-          Text(
-            status.label,
-            style: TextStyle(color: foreground, fontSize: 12, fontWeight: FontWeight.w700),
+          // Büyük yazı ayarında dar ekranda taşmasın: sığmazsa "…" ile kısalır, tam metin ekran okuyucuda
+          Flexible(
+            child: Text(
+              status.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: foreground, fontSize: 12, fontWeight: FontWeight.w700),
+            ),
           ),
         ],
       ),
@@ -149,7 +154,7 @@ class StatusChip extends StatelessWidget {
   }
 }
 
-/// Yetkinlik etiketleri. [marked]: eşleşen/işaretlenen içerik (açık mavi `marker`); eksikler kesik çerçeveli.
+/// Yetkinlik etiketleri. [marked]: eşleşen içerik (sarı fosforlu `marker`); eksikler gök mavisi çerçeveli.
 class SkillChips extends StatelessWidget {
   const SkillChips(this.skills, {super.key, this.marked = false, this.missing = false});
 
