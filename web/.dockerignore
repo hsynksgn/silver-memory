@@ -1,0 +1,6 @@
+# Docker build bağlamına gereksiz dosyaların kopyalanmasını engeller (imaj içinde npm ci yeniden kurar)
+node_modules/
+dist/
+coverage/
+.vscode/
+*.log

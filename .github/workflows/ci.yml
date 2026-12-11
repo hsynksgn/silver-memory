@@ -1,0 +1,83 @@
+# Sürekli entegrasyon (spesifikasyon Bölüm 11): her push ve pull request'te backend, web ve mobil ayrı
+# işlerde (paralel) derlenir ve test edilir. Hiçbir iş gerçek Gemini'yi çağırmaz; AI çağrıları testlerde sahtedir,
+# bu yüzden gizli anahtar gerekmez.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+# Aynı dalda yeni bir push gelince eski çalışma iptal edilir
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (Spring Boot)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      # Veritabanı testleri Testcontainers ile çalışır; ubuntu-latest'te Docker hazırdır.
+      # `verify`: testler + JaCoCo raporu + servis katmanı satır kapsamı en az %70 denetimi.
+      # Windows'ta oluşturulan depoda mvnw'nin çalıştırma izni olmayabilir; bash ile çağrılır.
+      - name: Testler ve kapsam denetimi
+        run: bash ./mvnw -B verify
+        env:
+          # Docker'a ulaşılamazsa veritabanı testleri sessizce atlanmasın, başarısız olsun
+          REQUIRE_DB_TESTS: 'true'
+      - name: Kapsam raporunu sakla
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-raporu
+          path: backend/target/site/jacoco/
+          if-no-files-found: ignore
+
+  web:
+    name: Web (React)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npx prettier --check .
+      - run: npm run lint
+      - run: npm test -- --run
+      - run: npm run build
+
+  mobile:
+    name: Mobil (Flutter)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.41.4'
+          cache: true
+      - run: flutter pub get
+      - run: dart format --set-exit-if-changed lib test
+      - run: flutter analyze
+      - run: flutter test

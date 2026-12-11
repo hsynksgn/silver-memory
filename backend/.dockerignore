@@ -1,0 +1,6 @@
+# Docker build bağlamına gereksiz dosyaların kopyalanmasını engeller
+target/
+.idea/
+*.iml
+.vscode/
+cv-storage/

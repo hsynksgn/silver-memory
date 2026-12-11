@@ -1,0 +1,6 @@
+# Windows'ta git'in satır sonlarını değiştirmesi shell betiklerini bozar.
+# Bu ayar mvnw gibi betiklerin her zaman LF ile kalmasını sağlar.
+* text=auto
+mvnw text eol=lf
+*.sh text eol=lf
+*.cmd text eol=crlf

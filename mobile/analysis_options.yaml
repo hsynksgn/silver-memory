@@ -1,0 +1,5 @@
+include: package:flutter_lints/flutter.yaml
+
+# Web ile aynı satır uzunluğu (Prettier printWidth 110)
+formatter:
+  page_width: 110

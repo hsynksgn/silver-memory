@@ -1,0 +1,109 @@
+/*
+ * Tasarım temeli (Tailwind 4, CSS-first yapılandırma).
+ * Mavi-beyaz, canlı bir kimlik: lacivert "mürekkep" metin için, elektrik mavisi (`brand`) eylemler ve veriler için,
+ * gök mavisi (`sky`) geçişlerde. Sayfalar koyu maviden açığa giden noktalı bir bantla açılır (eşleşme ağı motifi).
+ * `marker` (açık mavi vurgu) yalnızca "eşleşen / işaretlenen" içerik içindir (CV'de bulunan yetkinlik); dekor değildir.
+ */
+@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/public-sans';
+
+@theme {
+  --font-display: 'Bricolage Grotesque Variable', 'Segoe UI', sans-serif;
+  --font-sans: 'Public Sans Variable', 'Segoe UI', system-ui, sans-serif;
+
+  --color-paper: #f4f7ff;
+  --color-sheet: #ffffff;
+  --color-ink: #0a1a44;
+  --color-ink-soft: #46557a;
+  --color-ink-faint: #8794b3;
+  --color-rule: #dbe3f4;
+  --color-brand: #1d4ff5;
+  --color-brand-deep: #0b2a8a;
+  --color-sky: #2fa4ff;
+  --color-ice: #e8f0ff;
+  --color-marker: #cfe1ff;
+  --color-marker-soft: #e8f0ff;
+  --color-danger: #c42b1c;
+  --color-danger-soft: #fdecea;
+  --color-success: #12805c;
+  --color-success-soft: #e1f5ec;
+  --color-warning: #b45309;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    @apply bg-paper text-ink font-sans;
+    font-size: 1rem;
+    line-height: 1.55;
+    /* Tam genişlik bantlar (w-screen) kaydırma çubuğu genişliği kadar taşmasın */
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+  }
+
+  /* Klavye ile gezinenler için her zaman görünür odak halkası */
+  :focus-visible {
+    outline: 3px solid var(--color-sky);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Eşleşen içerik: açık mavi zemin, koyu mavi metin (CV'de bulunan yetkinlik). */
+  .marker {
+    background-color: var(--color-marker);
+    color: var(--color-brand-deep);
+    border-radius: 0.375rem;
+    padding: 0.125rem 0.5rem;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  /* Sayfa başı bandı: koyu maviden gök mavisine, üstünde eşleşme ağını anımsatan nokta dokusu. */
+  .hero-band {
+    background:
+      radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.16) 1px, transparent 0) 0 0 / 22px 22px,
+      radial-gradient(120% 140% at 100% 0%, #2fa4ff 0%, transparent 55%),
+      linear-gradient(115deg, #0a1a44 0%, #0b2a8a 45%, #1d4ff5 100%);
+  }
+
+  /* Bandın üstüne binen beyaz içerik paneli. */
+  .panel {
+    @apply rounded-2xl border border-rule bg-sheet;
+  }
+}
+
+/* Tek orkestre edilmiş hareket: puan halkası açılışta dolar. Hareket azaltma tercihine uyulur. */
+@media (prefers-reduced-motion: no-preference) {
+  .ring-draw {
+    animation: ring-draw 900ms cubic-bezier(0.3, 0.7, 0.3, 1) both;
+  }
+  .rise {
+    animation: rise 500ms cubic-bezier(0.3, 0.7, 0.3, 1) both;
+  }
+}
+
+@keyframes ring-draw {
+  from {
+    stroke-dashoffset: var(--ring-length);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

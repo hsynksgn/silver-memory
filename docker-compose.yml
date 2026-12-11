@@ -1,0 +1,89 @@
+# =====================================================================
+# AI-Hire & Interview Assistant - Docker Compose
+#
+# Kullanım:
+#   1) .env.example dosyasını .env olarak kopyala ve değerleri doldur
+#   2) docker compose up --build
+#
+# Servisler:
+#   db  : PostgreSQL 16 + pgvector (veriler pgdata volume'ünde kalıcıdır)
+#   api : Spring Boot uygulaması (yalnızca bu bilgisayardan: http://localhost:8080)
+#   web : React uygulaması + Nginx (http://localhost:5173). Tarayıcı yalnızca buna bağlanır;
+#         Nginx /api isteklerini Docker ağı üzerinden api servisine iletir.
+# =====================================================================
+services:
+
+  # -------------------------------------------------------------------
+  # Veritabanı: pgvector eklentisi yüklü PostgreSQL 16
+  # -------------------------------------------------------------------
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: ai_hire_db
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # Geliştirme sırasında IDE'den bağlanabilmek için açılır; yalnızca 127.0.0.1'e, böylece aynı ağdaki başka
+    # bilgisayarlar veritabanına doğrudan bağlanamaz. Bilgisayarda kurulu bir PostgreSQL 5432'yi kullanıyorsa
+    # DB_PORT ile başka bir port seçilir (aksi halde bağlantılar sessizce yerel PostgreSQL'e gider).
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    # Veritabanı bağlantı kabul etmeye hazır olana kadar "sağlıksız" sayılır
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ai_hire_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # -------------------------------------------------------------------
+  # Backend: Spring Boot REST API
+  # -------------------------------------------------------------------
+  api:
+    build: ./backend
+    # JWT_SECRET, GEMINI_API_KEY gibi değerler .env dosyasından gelir
+    env_file: .env
+    environment:
+      # Konteyner içinde veritabanına servis adıyla (db) ulaşılır, localhost ile değil
+      DB_URL: jdbc:postgresql://db:5432/ai_hire_db
+      CV_STORAGE_PATH: /data/cv-storage
+    volumes:
+      - cv-storage:/data/cv-storage
+    # Kullanıcılar API'ye Nginx üzerinden ulaşır. Port yalnızca 127.0.0.1'e açılır (geliştirici araçları için);
+    # böylece başka bilgisayarlar Nginx'i atlayıp doğrudan API'ye bağlanamaz.
+    # API_PORT ile değiştirilebilir (container içinde hep 8080).
+    ports:
+      - "127.0.0.1:${API_PORT:-8080}:8080"
+    # Veritabanı sağlıklı olmadan API başlatılmaz
+    depends_on:
+      db:
+        condition: service_healthy
+    # Alpine imajındaki wget ile Actuator sağlık ucu kontrol edilir
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  # -------------------------------------------------------------------
+  # Web: React uygulaması (statik dosyalar) + /api ters proxy'si (Nginx)
+  # -------------------------------------------------------------------
+  web:
+    build: ./web
+    # API hazır olmadan web açılmaz; açılsaydı ilk istekler 502 dönerdi
+    depends_on:
+      api:
+        condition: service_healthy
+    # Container içinde root olmayan Nginx 8080'de dinler; dışarıya WEB_PORT (varsayılan 5173) açılır
+    ports:
+      - "${WEB_PORT:-5173}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+volumes:
+  pgdata:
+  cv-storage:

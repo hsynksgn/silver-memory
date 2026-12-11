@@ -1,0 +1,19 @@
+# Gizli ortam değişkenleri (asla commit edilmez)
+.env
+
+# Derleme çıktıları
+backend/target/
+
+# Yüklenen CV dosyaları (kişisel veri)
+cv-storage/
+backend/cv-storage/
+
+# IDE dosyaları
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Node / web (Faz 5)
+node_modules/
+web/dist/
