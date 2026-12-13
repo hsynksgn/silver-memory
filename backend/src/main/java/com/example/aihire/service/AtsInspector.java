@@ -34,10 +34,10 @@ public class AtsInspector {
 
     private static final int MAX_HEADING_LENGTH = 40;
     private static final Pattern EMAIL = Pattern.compile("[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+");
-    // Türkiye cep numarası: isteğe bağlı +90/0090, 5xx, 3-2-2 gruplama. Ayraçlar yalnızca boşluk, tire, nokta
+    // Türkiye cep/sabit numarası: isteğe bağlı +90/0090 ve 0, alan/operatör kodu [2-5]xx (parantezli olabilir), 3-2-2 gruplama. Ayraçlar yalnızca boşluk, tire, nokta
     // (satır sonu değil) ve numara rakamla başlayıp bitmeli; böylece "09.2018 - 06.2022" ya da TC kimlik no eşleşmez.
     private static final Pattern PHONE_TR = Pattern.compile(
-            "(?<![\\d+])(?:(?:\\+|00)90[ \\-]?)?\\(?0?5\\d{2}\\)?[ \\-.]?\\d{3}[ \\-.]?\\d{2}[ \\-.]?\\d{2}(?!\\d)");
+            "(?<![\\d+])(?:(?:\\+|00)90[ \\-]?)?(?:0[ ]?)?\\(?[2-5]\\d{2}\\)?[ \\-.]?\\d{3}[ \\-.]?\\d{2}[ \\-.]?\\d{2}(?!\\d)");
     // Genel uluslararası biçim: "+" ile başlar, ülke kodu ve en az iki rakam grubu (toplam >= 10 rakam ayrıca denetlenir).
     private static final Pattern PHONE_INTL = Pattern.compile("(?<!\\d)\\+\\d{1,3}(?:[ \\-.]?\\(?\\d{2,}\\)?){2,}");
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");

@@ -89,6 +89,7 @@ class AtsInspectorTest {
     @DisplayName("Türkiye ve uluslararası telefon biçimleri tanınır")
     void telefonBicimleriTanir() {
         for (String phone : List.of("+90 532 123 45 67", "0532 123 45 67", "(0532) 123-4567", "05321234567",
+                "0212 123 45 67", "(0212) 123 45 67", "0 (212) 123 45 67",
                 "+49 170 1234567")) {
             AtsCheck c = check(inspector.inspect(pdf(1, "Deneyim\nayse@example.com\n" + phone)), "CONTACT_INFO");
             assertThat(c.passed()).as(phone).isTrue();
