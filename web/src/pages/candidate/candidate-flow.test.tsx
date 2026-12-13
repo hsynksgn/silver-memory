@@ -240,6 +240,23 @@ describe('ilana başvuru', () => {
     expect(vi.mocked(api.applyToJob).mock.calls[0][1]).toBe(file)
   })
 
+  it('raporlaBasvuruReddedilirseMesajDugmeninYanindaGorunur', async () => {
+    const user = userEvent.setup()
+    vi.mocked(api.checkCv).mockResolvedValue(testReport())
+    vi.mocked(api.applyToJob).mockRejectedValue(apiError(409, 'CONFLICT', 'Bu ilana zaten başvurdunuz.'))
+    renderApp('/aday/ilanlar/10', { user: candidate })
+
+    await user.upload(await screen.findByLabelText('Başvuru için CV seç'), pdf())
+    await user.click(screen.getByRole('button', { name: 'Önce CV’mi kontrol et' }))
+    const applyButton = await screen.findByRole('button', { name: 'Bu CV ile başvur' })
+    await user.click(applyButton)
+
+    // Hata, raporun eylem alanında (düğmenin hemen yanında) görünür; yalnızca yan paneldeki forma düşmez
+    const actions = applyButton.closest('[data-report-actions]') as HTMLElement
+    expect(actions).not.toBeNull()
+    expect(await within(actions).findByRole('alert')).toHaveTextContent('Bu ilana zaten başvurdunuz.')
+  })
+
   it('dosyaDegisinceEskiRaporKaybolur', async () => {
     const user = userEvent.setup()
     vi.mocked(api.checkCv).mockResolvedValue(testReport())
@@ -555,6 +572,33 @@ describe('CV kontrolü sayfası', () => {
 
     await user.click(screen.getByRole('button', { name: 'CV’mi kontrol et' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('1 saat sonra tekrar deneyin')
+  })
+
+  it('ilanMetniDegisinceEskiRaporKaybolurVeKontrolSirasindaMetinKilitlenir', async () => {
+    const user = userEvent.setup()
+    let resolveSecond: (report: CvCheckReport) => void = () => {}
+    vi.mocked(api.checkCv)
+      .mockResolvedValueOnce(testReport())
+      .mockReturnValueOnce(new Promise<CvCheckReport>((resolve) => (resolveSecond = resolve)))
+    renderApp('/aday/cv-kontrolu', { user: candidate })
+
+    await user.type(await screen.findByLabelText('İlan metni'), 'React geliştirici aranıyor')
+    await user.upload(screen.getByLabelText('Kontrol için CV seç'), pdf())
+    await user.click(screen.getByRole('button', { name: 'CV’mi kontrol et' }))
+    expect(await screen.findByText(REPORT_VERDICT)).toBeInTheDocument()
+
+    // Rapor eski ilan metnine aittir; metin değişince kaybolur
+    await user.type(screen.getByLabelText('İlan metni'), ' (kıdemli)')
+    expect(screen.queryByText(REPORT_VERDICT)).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'CV’mi kontrol et' }))
+    expect(
+      await screen.findByText('Yapay zekâ CV’ni ilanla karşılaştırıyor; bu bir dakikayı bulabilir.'),
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText('İlan metni')).toBeDisabled()
+    await act(async () => resolveSecond(testReport()))
+    expect(await screen.findByText(REPORT_VERDICT)).toBeInTheDocument()
+    expect(screen.getByLabelText('İlan metni')).toBeEnabled()
   })
 
   it('eskiHizliAnalizAdresiCvKontrolunaYonlenir', async () => {

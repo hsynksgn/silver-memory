@@ -93,9 +93,20 @@ function JobDetail({ job }: { job: Job }) {
             <CvCheckReportView
               report={report}
               actions={
-                <Button busy={flow.apply.isPending} onClick={() => flow.file && flow.apply.mutate(flow.file)}>
-                  Bu CV ile başvur
-                </Button>
+                <>
+                  <Button
+                    busy={flow.apply.isPending}
+                    onClick={() => flow.file && flow.apply.mutate(flow.file)}
+                  >
+                    Bu CV ile başvur
+                  </Button>
+                  {/* Kapalı ilan (422), mükerrer başvuru (409) ya da sınır (429) düğmenin yanında söylenir */}
+                  {flow.apply.isError && (
+                    <div className="w-full">
+                      <Alert tone="danger">{getErrorMessage(flow.apply.error)}</Alert>
+                    </div>
+                  )}
+                </>
               }
             />
           </div>

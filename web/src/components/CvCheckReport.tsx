@@ -75,7 +75,14 @@ function Overview({ report, actions }: { report: CvCheckReport; actions?: ReactN
         </div>
       </div>
       {report.scoreBreakdown.length > 0 && <Breakdown items={report.scoreBreakdown} />}
-      {actions && <div className="mt-8 flex flex-wrap gap-3 border-t border-rule pt-6">{actions}</div>}
+      {actions && (
+        <div
+          data-report-actions=""
+          className="mt-8 flex flex-wrap items-center gap-3 border-t border-rule pt-6"
+        >
+          {actions}
+        </div>
+      )}
     </section>
   )
 }
@@ -335,10 +342,15 @@ function Improvements({ items }: { items: Improvement[] }) {
                   <dd className="mt-1 break-words text-ink-soft">{item.before}</dd>
                 </div>
               )}
-              <div className="rounded-xl bg-ice px-4 py-3">
-                <dt className="text-xs font-semibold text-brand-deep">{item.before ? 'Sonra:' : 'Öneri:'}</dt>
-                <dd className="mt-1 break-words text-ink">{item.after}</dd>
-              </div>
+              {/* Backend boş after kabul etmez; yine de boş kutu gösterilmesin */}
+              {item.after.trim() && (
+                <div className="rounded-xl bg-ice px-4 py-3">
+                  <dt className="text-xs font-semibold text-brand-deep">
+                    {item.before ? 'Sonra:' : 'Öneri:'}
+                  </dt>
+                  <dd className="mt-1 break-words text-ink">{item.after}</dd>
+                </div>
+              )}
             </dl>
           </li>
         ))}

@@ -53,7 +53,10 @@ export function CvCheckPage() {
             onChange={(event) => {
               setJobText(event.target.value)
               setErrors((current) => ({ ...current, jobText: undefined }))
+              // Rapor kontrol edilen ilan metnine aittir; metin değişince eskisi gösterilmez
+              check.reset()
             }}
+            disabled={check.isPending}
             error={errors.jobText ?? serverFieldErrors.jobText}
           />
           <div className="space-y-5">
@@ -77,7 +80,7 @@ export function CvCheckPage() {
             </Button>
             {check.isPending && (
               <p role="status" className="text-sm text-ink-soft">
-                Yapay zekâ CV’ni ilanla karşılaştırıyor; bu yarım dakikayı bulabilir.
+                Yapay zekâ CV’ni ilanla karşılaştırıyor; bu bir dakikayı bulabilir.
               </p>
             )}
           </div>

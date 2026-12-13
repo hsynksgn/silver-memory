@@ -128,6 +128,22 @@ describe('CvCheckReportView', () => {
     expect(screen.getByRole('button', { name: 'Bu CV ile başvur' })).toBeInTheDocument()
   })
 
+  it('after metni boş öneride "Öneri:/Sonra:" kutusu gösterilmez', () => {
+    const blankAfter: CvCheckReport = {
+      ...report,
+      improvements: [
+        { ...report.improvements[0], after: '  ' },
+        { ...report.improvements[1], after: '' },
+      ],
+    }
+    render(<CvCheckReportView report={blankAfter} />)
+    const items = screen.getAllByRole('listitem').filter((li) => li.dataset.improvement !== undefined)
+    expect(items).toHaveLength(2)
+    expect(within(items[0]).getByText('Önce:')).toBeInTheDocument()
+    expect(within(items[0]).queryByText('Sonra:')).not.toBeInTheDocument()
+    expect(within(items[1]).queryByText('Öneri:')).not.toBeInTheDocument()
+  })
+
   it('kategori puanlarını Türkçe adlarıyla gösterir', () => {
     render(<CvCheckReportView report={report} />)
     for (const name of ['Teknik yetkinlik', 'Deneyim', 'Eğitim', 'Projeler']) {
