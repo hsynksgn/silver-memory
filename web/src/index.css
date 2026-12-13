@@ -32,6 +32,8 @@
   --color-danger-soft: #fdecea;
   --color-success: #12805c;
   --color-success-soft: #e1f5ec;
+  /* success-soft zemin üstündeki küçük metin için: #12805c orada 4.33:1 kalıyor, bu ton 5.14:1 */
+  --color-success-deep: #0f7352;
   --color-warning: #b45309;
 }
 

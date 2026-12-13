@@ -106,7 +106,7 @@ function Breakdown({ items }: { items: ScoreItem[] }) {
 }
 
 const STATUS_STYLE: Record<RequirementStatus, { icon: string; className: string }> = {
-  MET: { icon: '✓', className: 'border-success/30 bg-success-soft text-success' },
+  MET: { icon: '✓', className: 'border-success/30 bg-success-soft text-success-deep' },
   PARTIAL: { icon: '◐', className: 'border-warning/30 bg-marker-soft text-warning' },
   MISSING: { icon: '✕', className: 'border-danger/30 bg-danger-soft text-danger' },
 }
@@ -203,11 +203,11 @@ function AtsSection({ ats }: { ats: Ats }) {
           </h3>
           {ats.keywords.length > 0 ? (
             <ul className="mt-3 flex flex-wrap gap-2">
-              {ats.keywords.map((keyword) => {
+              {ats.keywords.map((keyword, index) => {
                 const importance = keyword.importance === 'REQUIRED' ? ' (zorunlu)' : ''
                 return (
                   <li
-                    key={keyword.term}
+                    key={`${index}-${keyword.term}`}
                     aria-label={`${keyword.term}${importance}: ${keyword.found ? 'CV’de var' : 'CV’de yok'}`}
                     className={
                       keyword.found
@@ -243,7 +243,7 @@ function AtsSection({ ats }: { ats: Ats }) {
                 <span
                   aria-hidden
                   className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full text-xs font-bold ${
-                    check.passed ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger'
+                    check.passed ? 'bg-success-soft text-success-deep' : 'bg-danger-soft text-danger'
                   }`}
                 >
                   {check.passed ? '✓' : '!'}
@@ -251,7 +251,7 @@ function AtsSection({ ats }: { ats: Ats }) {
                 <div className="min-w-0">
                   <p className="font-semibold">
                     {check.label}
-                    <span className={`ml-2 text-xs ${check.passed ? 'text-success' : 'text-danger'}`}>
+                    <span className={`ml-2 text-xs ${check.passed ? 'text-success-deep' : 'text-danger'}`}>
                       {check.passed ? 'Uygun' : 'Düzeltilmeli'}
                     </span>
                   </p>
@@ -267,8 +267,8 @@ function AtsSection({ ats }: { ats: Ats }) {
         <div className="mt-8">
           <h3 className="text-sm font-semibold text-ink-soft">İçerik sorunları</h3>
           <ul className="mt-3 space-y-3 text-sm">
-            {ats.contentIssues.map((item) => (
-              <li key={item.issue} className="rounded-xl bg-ice/70 px-4 py-3">
+            {ats.contentIssues.map((item, index) => (
+              <li key={`${index}-${item.issue}`} className="rounded-xl bg-ice/70 px-4 py-3">
                 <p className="font-semibold break-words">{item.issue}</p>
                 {item.suggestion && (
                   <p className="mt-1 break-words text-ink-soft">
