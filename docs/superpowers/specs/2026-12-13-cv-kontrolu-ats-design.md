@@ -90,8 +90,8 @@ Mobil: ilan ekranında PDF seçilince "Önce kontrol et" düğmesi; rapor ayrı 
 ### Uç
 `POST /api/applications/cv-check` (multipart, yalnızca `CANDIDATE`):
 - `file` (PDF, zorunlu; mevcut PdfService kuralları: 5 MB, 10 sayfa, en az 200 karakter metin)
-- `jobId` **veya** `jobText` (tam olarak biri; ikisi/hiçbiri → 400 doğrulama hatası). `jobId` yalnızca aktif ilan;
-  yoksa/kapalıysa 404.
+- `jobId` **veya** `jobText` (tam olarak biri; ikisi/hiçbiri → 400 doğrulama hatası). `jobId` yoksa 404; ilan kapalıysa
+  422 "Bu ilan başvuruya kapalı." (başvuru ucuyla aynı davranış).
 - Yanıt: `CvCheckReport` (aşağıda). **Hiçbir şey kaydedilmez** (yalnızca `ai_call_logs`).
 - Eski `POST /api/applications/quick-analyze` kaldırılır; web bu uca geçer. Rate limit kuralı yeniden adlandırılır:
   `cv-check` 10/saat/kullanıcı.
@@ -130,7 +130,7 @@ Anahtar kelime eşleşmesi: büyük/küçük harf ve Türkçe karakter normalize
 (ATS davranışı; "Postgres" ≠ "PostgreSQL"). Kapsam = bulunan / toplam, zorunlular 2 kat ağırlıklı.
 
 **ATS puanı** = `round(0.6 × anahtar kelime kapsamı + 0.4 × biçim puanı)`; biçim puanı = geçen kontrollerin oranı
-(okunabilirlik kalırsa puan en fazla 20). Formül raporda "nasıl hesaplandı" bilgisi olarak gösterilir.
+. Formül raporda "nasıl hesaplandı" bilgisi olarak gösterilir.
 
 ### Yanıt (`CvCheckReport`)
 Yapay zekâ alanları + `ats: {score, keywordCoverage, keywords: [{term, importance, found}], checks: [{key, label,
