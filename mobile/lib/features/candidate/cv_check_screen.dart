@@ -84,7 +84,7 @@ class _CvCheckScreenState extends State<CvCheckScreen> {
               )
             else
               const Panel(
-                description: 'CV’n ilana göre okunuyor; bu bir dakikayı bulabilir.',
+                description: 'Yapay zekâ CV’ni ilanla karşılaştırıyor; bu bir dakikayı bulabilir.',
                 child: LoadingView(label: 'CV kontrol ediliyor'),
               ),
           ],
@@ -643,13 +643,16 @@ class _ImprovementCard extends StatelessWidget {
               labelColor: AppColors.inkSoft,
             ),
           ],
-          const SizedBox(height: 10),
-          _Quote(
-            label: item.before.isNotEmpty ? 'Sonra:' : 'Öneri:',
-            text: item.after,
-            background: AppColors.ice,
-            labelColor: AppColors.brandDeep,
-          ),
+          // Backend boş after kabul etmez; yine de boş öneri kutusu gösterilmez
+          if (item.after.trim().isNotEmpty) ...[
+            const SizedBox(height: 10),
+            _Quote(
+              label: item.before.isNotEmpty ? 'Sonra:' : 'Öneri:',
+              text: item.after,
+              background: AppColors.ice,
+              labelColor: AppColors.brandDeep,
+            ),
+          ],
         ],
       ),
     );

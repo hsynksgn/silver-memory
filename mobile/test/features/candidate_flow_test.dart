@@ -218,6 +218,30 @@ void main() {
     await app.dispose(tester);
   });
 
+  testWidgets('CV kontrolünde after metni boş öneride öneri kutusu çıkmaz', (tester) async {
+    final json = cvCheckJson();
+    final improvements = (json['improvements'] as List).cast<Map<String, dynamic>>();
+    json['improvements'] = [
+      for (final i in improvements) {...i, 'after': ' '},
+    ];
+    routes
+      ..on('GET /jobs/1', FakeReply(200, jobJson()))
+      ..on('POST /applications/cv-check', FakeReply(200, json));
+    await open(tester);
+    await openTab(tester, 'İlanlar');
+    await tap(tester, find.text('Java Geliştirici'));
+
+    app.nextPdf = const PdfFile(name: 'ozgecmis.pdf', bytes: [37, 80, 68, 70]);
+    await tapWithSpinner(tester, find.widgetWithText(OutlinedButton, 'Önce CV’mi kontrol et'));
+
+    expect(find.text('Yapılacaklar'), findsOneWidget);
+    expect(find.text('Proje sonuçlarını sayıyla yaz'), findsOneWidget);
+    expect(find.text('Önce:'), findsOneWidget);
+    expect(find.text('Öneri:'), findsNothing);
+    expect(find.text('Sonra:'), findsNothing);
+    await app.dispose(tester);
+  });
+
   testWidgets('daha önce başvurulan ilanda başvuru düğmesi yerine mevcut başvuru gösterilir', (tester) async {
     routes
       ..on('GET /jobs/1', FakeReply(200, jobJson()))

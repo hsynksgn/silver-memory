@@ -234,13 +234,13 @@ Map<String, dynamic> cvCheckJson({bool long = false}) {
       ],
       'checks': [
         {
-          'key': 'TEXT_LAYER',
+          'key': 'TEXT_READABLE',
           'label': text('Metin okunabiliyor'),
           'passed': true,
           'detail': text('PDF metin içeriyor.'),
         },
         {
-          'key': 'CONTACT',
+          'key': 'CONTACT_INFO',
           'label': 'İletişim bilgisi',
           'passed': false,
           'detail': text('CV’de e-posta adresi bulunamadı.'),
