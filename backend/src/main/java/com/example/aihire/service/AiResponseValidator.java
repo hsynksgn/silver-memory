@@ -85,7 +85,8 @@ public class AiResponseValidator {
             requireText(r.requirement(), "requirements.requirement");
             require(r.importance() != null, "requirements.importance boş olamaz.");
             require(r.status() != null, "requirements.status boş olamaz.");
-            requireText(r.note(), "requirements.note");
+            // Karşılanan şart not gerektirmez; boş olabilir ama null olamaz
+            require(r.note() != null, "requirements.note eksik.");
             if (r.status() == RequirementStatus.MET) {
                 requireText(r.evidence(), "requirements.evidence (karşılanan şart için)");
             }

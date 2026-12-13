@@ -1,5 +1,7 @@
 package com.example.aihire.service;
 
+import com.example.aihire.support.TestPdfs;
+import com.example.aihire.dto.response.CvCheckAiResult;
 import com.example.aihire.config.RestClientConfig;
 import com.example.aihire.dto.response.AiAnalysisResult;
 import com.example.aihire.enums.AiOperation;
@@ -160,6 +162,37 @@ class GeminiServiceTest {
                 .sessionSummary()).isNotBlank();
         assertThat(mockService.modelName()).isEqualTo("mock");
         verify(callLogger, times(0)).record(any(), any(), any(), any(), anyLong(), eq(true), any());
+    }
+
+    @Test
+    @DisplayName("CV kontrolü mock modda doğrulanmış rapor döner; dış çağrı ve log yok")
+    void cvKontroluMockModundaDogrulanmisRaporDoner() {
+        GeminiService mockService = new GeminiService(null, new PromptBuilder(app(Duration.ofSeconds(60))),
+                new AiResponseValidator(), callLogger, new MockAiResponder(), gemini("", ""), ai(true), jsonMapper);
+
+        CvCheckAiResult result = mockService.cvCheck(TestPdfs.SAMPLE_CV, AiTestData.javaJob());
+
+        assertThat(result.requirements()).hasSizeGreaterThanOrEqualTo(3);
+        assertThat(result.interviewQuestions()).hasSize(3);
+        verify(callLogger, times(0)).record(any(), any(), any(), any(), anyLong(), eq(true), any());
+    }
+
+    @Test
+    @DisplayName("CV kontrolünde geçersiz yanıt (2 soru) bir kez tekrarlanır; işlem QUICK_ANALYSIS olarak loglanır")
+    void cvKontroluGecersizYanittaBirKezTekrarlar() {
+        CvCheckAiResult valid = new MockAiResponder().cvCheck(TestPdfs.SAMPLE_CV, AiTestData.javaJob());
+        CvCheckAiResult invalid = new CvCheckAiResult(valid.verdict(), valid.summary(), valid.matchScore(),
+                valid.scoreBreakdown(), valid.requirements(), valid.keywords(), valid.contentIssues(),
+                valid.improvements(), valid.interviewQuestions().subList(0, 2));
+        server.expect(requestTo(URL))
+                .andExpect(jsonPath("$.generationConfig.responseSchema.properties.interviewQuestions").exists())
+                .andRespond(withSuccess(geminiResponse(invalid), MediaType.APPLICATION_JSON));
+        server.expect(requestTo(URL)).andRespond(withSuccess(geminiResponse(valid), MediaType.APPLICATION_JSON));
+
+        assertThat(service.cvCheck(TestPdfs.SAMPLE_CV, AiTestData.javaJob()).interviewQuestions()).hasSize(3);
+        verify(callLogger).record(eq(AiOperation.QUICK_ANALYSIS), any(), any(), any(), anyLong(), eq(false), any());
+        verify(callLogger).record(eq(AiOperation.QUICK_ANALYSIS), any(), any(), any(), anyLong(), eq(true), any());
+        server.verify();
     }
 
     private String geminiResponse(Object result) {

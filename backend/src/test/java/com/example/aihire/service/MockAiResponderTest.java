@@ -1,5 +1,7 @@
 package com.example.aihire.service;
 
+import com.example.aihire.enums.RequirementStatus;
+import com.example.aihire.dto.response.CvCheckAiResult;
 import com.example.aihire.dto.response.AiAnalysisResult;
 import com.example.aihire.dto.response.InterviewEvaluationResult;
 import com.example.aihire.enums.DifficultyLevel;
@@ -31,6 +33,29 @@ class MockAiResponderTest {
         assertThat(result.candidateName()).isEqualTo("Ayse Yilmaz");
         assertThatCode(() -> validator.validateAnalysis(result)).doesNotThrowAnyException();
         assertThat(mock.analyze(TestPdfs.SAMPLE_CV, AiTestData.javaJob())).isEqualTo(result);
+    }
+
+    @Test
+    @DisplayName("CV kontrolü: doğrulamadan geçer; CV'deki yetenek MET, olmayan MISSING; before boş ya da CV'de geçer")
+    void cvKontroluRaporuDogrulamadanGecer() {
+        CvCheckAiResult result = mock.cvCheck(TestPdfs.SAMPLE_CV, AiTestData.javaJob());
+
+        assertThatCode(() -> validator.validateCvCheck(result)).doesNotThrowAnyException();
+        assertThat(result.requirements()).filteredOn(r -> r.requirement().equals("Java"))
+                .singleElement().extracting(CvCheckAiResult.RequirementCheck::status).isEqualTo(RequirementStatus.MET);
+        assertThat(result.requirements()).filteredOn(r -> r.requirement().equals("Kubernetes"))
+                .singleElement().extracting(CvCheckAiResult.RequirementCheck::status).isEqualTo(RequirementStatus.MISSING);
+        assertThat(result.improvements()).allSatisfy(i ->
+                assertThat(i.before().isEmpty() || TestPdfs.SAMPLE_CV.contains(i.before())).isTrue());
+        assertThat(mock.cvCheck(TestPdfs.SAMPLE_CV, AiTestData.javaJob())).isEqualTo(result);
+    }
+
+    @Test
+    @DisplayName("CV kontrolü: bilinen yetenek içermeyen ilan ve boş CV yine de geçerli rapor üretir")
+    void cvKontroluAzYetenekliIlandaDaGecerli() {
+        CvCheckAiResult result = mock.cvCheck("Kısa CV", JobContext.fromText("Takım çalışmasına yatkın biri aranıyor."));
+
+        assertThatCode(() -> validator.validateCvCheck(result)).doesNotThrowAnyException();
     }
 
     @Test

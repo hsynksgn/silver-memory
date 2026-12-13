@@ -37,6 +37,7 @@ public class PromptBuilder {
             "(?i)<\\s*/?\\s*(cv|job|question|answer|previous_questions)\\b[^>]*>");
 
     private final String analysisTemplate;
+    private final String cvCheckTemplate;
     private final String questionTemplate;
     private final String evaluationTemplate;
     private final String outputLanguage;
@@ -45,6 +46,7 @@ public class PromptBuilder {
         this.outputLanguage = languageName(properties.ai().outputLanguage());
         // Şablonlar açılışta bir kez okunur; eksik dosya uygulamanın başlamasını engeller (fail-fast)
         this.analysisTemplate = load("prompts/analysis.system.txt");
+        this.cvCheckTemplate = load("prompts/cv-check.system.txt");
         this.questionTemplate = load("prompts/interview-question.system.txt");
         this.evaluationTemplate = load("prompts/interview-evaluation.system.txt");
     }
@@ -55,6 +57,14 @@ public class PromptBuilder {
                 + jobBlock(job) + "\n\n"
                 + "<cv>\n" + sanitize(maskedCv, MAX_CV_CHARS) + "\n</cv>";
         return new Prompt(analysisTemplate, user);
+    }
+
+    /** Adayın başvurmadan önce CV'sini ilana göre kontrol ettirmesi (CV kontrolü ve ATS raporu). */
+    public Prompt cvCheck(String maskedCv, JobContext job) {
+        String user = "Aşağıdaki CV'yi ilana göre kontrol edip rapor üret.\n\n"
+                + jobBlock(job) + "\n\n"
+                + "<cv>\n" + sanitize(maskedCv, MAX_CV_CHARS) + "\n</cv>";
+        return new Prompt(cvCheckTemplate, user);
     }
 
     /** Mülakatın ilk sorusu. */

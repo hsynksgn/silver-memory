@@ -1,10 +1,15 @@
 package com.example.aihire.service;
 
 import com.example.aihire.dto.response.AiAnalysisResult;
+import com.example.aihire.dto.response.CvCheckAiResult;
 import com.example.aihire.dto.response.InterviewEvaluationResult;
 import com.example.aihire.dto.response.InterviewQuestionResult;
 import com.example.aihire.dto.response.RoadmapWeekDto;
 import com.example.aihire.enums.DifficultyLevel;
+import com.example.aihire.enums.ImprovementPriority;
+import com.example.aihire.enums.RequirementImportance;
+import com.example.aihire.enums.RequirementStatus;
+import com.example.aihire.enums.ScoreCategory;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -33,6 +38,14 @@ public class MockAiResponder {
             "Docker", "Kubernetes", "AWS", "Azure", "GCP", "Git", "CI/CD", "Jenkins", "Linux",
             "REST", "GraphQL", "Microservices", "JUnit", "Flutter", "Dart", "Swift");
 
+    /** İlan yetkinlik içermediğinde şart listesini en az 3'e tamamlayan genel şartlar. */
+    private static final List<String> GENERIC_REQUIREMENTS = List.of(
+            "İlandaki sorumlulukları yerine getirebilecek deneyim",
+            "Takım çalışması ve iletişim becerileri",
+            "Düzenli ve anlaşılır CV içeriği");
+
+    private static final Pattern EDUCATION_HINT = Pattern.compile("(?iU)\\b(üniversite\\w*|university|lisans|mühendisliği|bölümü)\\b");
+
     private static final Pattern PROJECT_LINE = Pattern.compile("(?iU).*\\b(proje|project|uygulama|sistem|platform)\\w*\\b.*");
 
     // =====================================================================
@@ -41,13 +54,11 @@ public class MockAiResponder {
 
     public AiAnalysisResult analyze(String maskedCv, JobContext job) {
         String cv = maskedCv == null ? "" : maskedCv;
-        List<String> required = job.requiredSkills().isEmpty() ? skillsInText(job.description()) : job.requiredSkills();
+        List<String> required = requiredSkills(job);
 
         List<String> matched = new ArrayList<>();
         List<String> missing = new ArrayList<>();
-        for (String skill : required) {
-            (containsSkill(cv, skill) ? matched : missing).add(skill);
-        }
+        partition(cv, required, matched, missing);
         // Yetkinlik çıkarılamayan serbest metin ilanda nötr bir skor verilir
         int score = required.isEmpty() ? 50 : (int) Math.round(100.0 * matched.size() / required.size());
 
@@ -60,13 +71,7 @@ public class MockAiResponder {
             strengths.add("Deneyimler düzenli bir yapıda sunulmuş");
         }
 
-        List<String> projects = projectLines(cv);
-        String mainSkill = matched.isEmpty() ? (required.isEmpty() ? "kullandığınız teknolojiler" : required.getFirst()) : matched.getFirst();
-        List<String> questions = List.of(
-                "CV'nizdeki \"" + projectAt(projects, 0) + "\" çalışmasında " + mainSkill
-                        + " ile ilgili aldığınız en önemli mimari karar neydi ve neden?",
-                "\"" + projectAt(projects, 1) + "\" çalışmasında kullanıcı sayısı 10 katına çıksaydı sistemin hangi bölümü ilk zorlanırdı?",
-                "\"" + projectAt(projects, 2) + "\" çalışmasında bir dış servis yanıt vermediğinde hatayı nasıl yönettiniz?");
+        List<String> questions = projectQuestions(cv, matched, required);
 
         return new AiAnalysisResult(
                 candidateName(cv),
@@ -80,6 +85,103 @@ public class MockAiResponder {
                         + (missing.isEmpty() ? "Belirgin bir eksik yetkinlik görülmedi." : "Eksik yetkinlikler: " + String.join(", ", missing.stream().limit(8).toList()) + "."),
                 roadmap(missing, matched),
                 questions);
+    }
+
+    // =====================================================================
+    // CV kontrolü
+    // =====================================================================
+
+    /**
+     * CV kontrolü için deterministik sahte rapor. Yetkinlik eşleştirmesi {@link #analyze} ile aynı mantığı
+     * kullanır; ilan az yetkinlik içerse bile doğrulamanın alt sınırlarını (3 şart, 5 anahtar kelime) karşılamak için
+     * bilinen yetenek listesinden ve genel şartlardan sabit sırayla tamamlanır.
+     */
+    public CvCheckAiResult cvCheck(String maskedCv, JobContext job) {
+        String cv = maskedCv == null ? "" : maskedCv;
+        List<String> required = requiredSkills(job);
+        List<String> matched = new ArrayList<>();
+        List<String> missing = new ArrayList<>();
+        partition(cv, required, matched, missing);
+        int score = required.isEmpty() ? 50 : (int) Math.round(100.0 * matched.size() / required.size());
+
+        // Şartlar: ilandaki yetkinlikler (en çok 12), yetersizse genel şartlarla tamamlanır
+        List<CvCheckAiResult.RequirementCheck> requirements = new ArrayList<>();
+        for (String skill : required.stream().limit(12).toList()) {
+            if (matched.contains(skill)) {
+                requirements.add(new CvCheckAiResult.RequirementCheck(skill, RequirementImportance.REQUIRED,
+                        RequirementStatus.MET, evidenceFor(cv, skill), ""));
+            } else {
+                requirements.add(new CvCheckAiResult.RequirementCheck(skill, RequirementImportance.REQUIRED,
+                        RequirementStatus.MISSING, "", skill + " CV'de geçmiyor; varsa deneyiminizi ekleyin."));
+            }
+        }
+        for (String generic : GENERIC_REQUIREMENTS) {
+            if (requirements.size() >= 3) {
+                break;
+            }
+            requirements.add(new CvCheckAiResult.RequirementCheck(generic, RequirementImportance.PREFERRED,
+                    RequirementStatus.PARTIAL, "", "İlandaki sorumluluklarla ilişkisini CV'de somut örnekle gösterin."));
+        }
+
+        // Anahtar kelimeler: ilandakiler, sonra bilinen yeteneklerden tekrarsız tamamlama (en çok 20)
+        Set<String> seen = new LinkedHashSet<>();
+        List<CvCheckAiResult.JobKeyword> keywords = new ArrayList<>();
+        for (String skill : required) {
+            if (keywords.size() < 20 && seen.add(skill.strip().toLowerCase(Locale.ROOT))) {
+                keywords.add(new CvCheckAiResult.JobKeyword(skill.strip(), RequirementImportance.REQUIRED));
+            }
+        }
+        for (String skill : KNOWN_SKILLS) {
+            if (keywords.size() >= 5) {
+                break;
+            }
+            if (seen.add(skill.toLowerCase(Locale.ROOT))) {
+                keywords.add(new CvCheckAiResult.JobKeyword(skill, RequirementImportance.PREFERRED));
+            }
+        }
+
+        List<String> projects = projectLines(cv);
+        int education = EDUCATION_HINT.matcher(cv).find() ? 70 : 40;
+        List<CvCheckAiResult.ScoreItem> breakdown = List.of(
+                new CvCheckAiResult.ScoreItem(ScoreCategory.TECHNICAL_SKILLS, score,
+                        matched.size() + " / " + required.size() + " yetkinlik CV'de bulundu (mock)."),
+                new CvCheckAiResult.ScoreItem(ScoreCategory.EXPERIENCE, Math.min(100, 30 + 10 * projects.size() + score / 4),
+                        "Deneyim anlatımı CV satırlarından tahmin edildi (mock)."),
+                new CvCheckAiResult.ScoreItem(ScoreCategory.EDUCATION, education,
+                        education > 50 ? "Eğitim bilgisi CV'de yer alıyor." : "Eğitim bilgisi net görülmüyor."),
+                new CvCheckAiResult.ScoreItem(ScoreCategory.PROJECTS, Math.min(100, 20 * projects.size()),
+                        projects.size() + " proje satırı bulundu."));
+
+        List<CvCheckAiResult.ContentIssue> issues = new ArrayList<>();
+        if (!cv.matches("(?s).*\\d{2,}.*")) {
+            issues.add(new CvCheckAiResult.ContentIssue("Ölçülebilir sonuç belirtilmemiş.",
+                    "Başarılarınızı sayıyla destekleyin (örn. [%X] hızlanma)."));
+        }
+
+        List<CvCheckAiResult.Improvement> improvements = new ArrayList<>();
+        String before = projects.isEmpty() ? "" : projects.getFirst();
+        improvements.add(new CvCheckAiResult.Improvement(ImprovementPriority.HIGH, "Projelerde sonucu belirtin",
+                "Proje satırına yaptığınız işin etkisini ekleyin.", before,
+                before.isEmpty() ? "Projenizin sonucunu [%X] gibi ölçülebilir bir değerle anlatın."
+                        : before + " Sonuç: [%X] iyileşme."));
+        String gap = missing.isEmpty() ? "ilandaki ana yetkinlik" : missing.getFirst();
+        improvements.add(new CvCheckAiResult.Improvement(ImprovementPriority.MEDIUM, gap + " için kanıt ekleyin",
+                gap + " deneyiminiz varsa bir proje veya iş deneyimi satırında açıkça yazın.", "", ""));
+        improvements.add(new CvCheckAiResult.Improvement(ImprovementPriority.LOW, "Özet bölümünü ilana uyarlayın",
+                "CV'nin başına ilandaki pozisyona odaklı iki cümlelik bir özet koyun.", "", ""));
+
+        return new CvCheckAiResult(
+                score >= 70 ? "CV ilanla büyük ölçüde uyumlu." : "CV ilanla kısmen uyumlu, geliştirilebilir.",
+                "İlandaki " + required.size() + " yetkinliğin " + matched.size() + " tanesi CV'de bulundu (mock analiz).",
+                score, breakdown, requirements, keywords, issues, improvements,
+                projectQuestions(cv, matched, required));
+    }
+
+    /** Yetkinliğin geçtiği ilk CV satırı (birebir alıntı, en çok 120 karakter); yoksa yetkinliğin kendisi. */
+    private static String evidenceFor(String cv, String skill) {
+        return cv.lines().map(String::strip).filter(l -> !l.isEmpty() && containsSkill(l, skill)).findFirst()
+                .map(l -> l.length() > 120 ? l.substring(0, 120) : l)
+                .orElse(skill);
     }
 
     // =====================================================================
@@ -131,6 +233,29 @@ public class MockAiResponder {
     // =====================================================================
     // Yardımcılar
     // =====================================================================
+
+    /** İlanın aranan yetkinlikleri; yapılandırılmamış ilanda metinden çıkarılır. */
+    private static List<String> requiredSkills(JobContext job) {
+        return job.requiredSkills().isEmpty() ? skillsInText(job.description()) : job.requiredSkills();
+    }
+
+    /** Yetkinlikleri CV'de bulunanlar ve bulunmayanlar olarak ayırır. */
+    private static void partition(String cv, List<String> required, List<String> matched, List<String> missing) {
+        for (String skill : required) {
+            (containsSkill(cv, skill) ? matched : missing).add(skill);
+        }
+    }
+
+    /** CV'deki projelere dayanan 3 senaryo sorusu. */
+    private static List<String> projectQuestions(String cv, List<String> matched, List<String> required) {
+        List<String> projects = projectLines(cv);
+        String mainSkill = matched.isEmpty() ? (required.isEmpty() ? "kullandığınız teknolojiler" : required.getFirst()) : matched.getFirst();
+        return List.of(
+                "CV'nizdeki \"" + projectAt(projects, 0) + "\" çalışmasında " + mainSkill
+                        + " ile ilgili aldığınız en önemli mimari karar neydi ve neden?",
+                "\"" + projectAt(projects, 1) + "\" çalışmasında kullanıcı sayısı 10 katına çıksaydı sistemin hangi bölümü ilk zorlanırdı?",
+                "\"" + projectAt(projects, 2) + "\" çalışmasında bir dış servis yanıt vermediğinde hatayı nasıl yönettiniz?");
+    }
 
     private static List<RoadmapWeekDto> roadmap(List<String> missing, List<String> matched) {
         List<String> topics = new ArrayList<>(missing);

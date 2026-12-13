@@ -202,6 +202,21 @@ class AiResponseValidatorTest {
                 ok.contentIssues(), ok.improvements(), ok.interviewQuestions()));
     }
 
+    @Test
+    @DisplayName("Şart notu boş olabilir (karşılanan şart not gerektirmez) ama null olamaz")
+    void sartNotuBosOlabilir() {
+        CvCheckAiResult ok = validCvCheck();
+        List<RequirementCheck> blank = new ArrayList<>(ok.requirements());
+        blank.set(0, new RequirementCheck("Java", RequirementImportance.REQUIRED, RequirementStatus.MET, "Java 4 yıl", ""));
+        CvCheckAiResult r = with(ok, ok.matchScore(), ok.scoreBreakdown(), blank, ok.keywords(),
+                ok.contentIssues(), ok.improvements(), ok.interviewQuestions());
+        assertThatCode(() -> validator.validateCvCheck(r)).doesNotThrowAnyException();
+        List<RequirementCheck> nul = new ArrayList<>(ok.requirements());
+        nul.set(0, new RequirementCheck("Java", RequirementImportance.REQUIRED, RequirementStatus.MET, "Java 4 yıl", null));
+        assertCvInvalid(with(ok, ok.matchScore(), ok.scoreBreakdown(), nul, ok.keywords(),
+                ok.contentIssues(), ok.improvements(), ok.interviewQuestions()));
+    }
+
     private void assertCvInvalid(CvCheckAiResult result) {
         assertThatThrownBy(() -> validator.validateCvCheck(result)).isInstanceOf(AiResponseValidationException.class);
     }

@@ -4,6 +4,7 @@ import com.example.aihire.config.AiProperties;
 import com.example.aihire.config.GeminiProperties;
 import com.example.aihire.config.TransientAiFailurePredicate;
 import com.example.aihire.dto.response.AiAnalysisResult;
+import com.example.aihire.dto.response.CvCheckAiResult;
 import com.example.aihire.dto.response.InterviewEvaluationResult;
 import com.example.aihire.dto.response.InterviewQuestionResult;
 import com.example.aihire.enums.AiOperation;
@@ -99,6 +100,19 @@ public class GeminiService {
                 AiResponseSchemas.analysis(),
                 AiAnalysisResult.class,
                 validator::validateAnalysis);
+    }
+
+    /**
+     * Adayın başvurmadan önce CV'sini ilana göre içerik açısından değerlendirmesi (ATS'nin ölçülebilen kısmı
+     * burada değil, sunucuda hesaplanır). Çağrı {@code ai_call_logs}'ta {@code QUICK_ANALYSIS} olarak kaydedilir.
+     */
+    public CvCheckAiResult cvCheck(String maskedCv, JobContext job) {
+        return execute(AiOperation.QUICK_ANALYSIS,
+                () -> mock.cvCheck(maskedCv, job),
+                promptBuilder.cvCheck(maskedCv, job),
+                AiResponseSchemas.cvCheck(),
+                CvCheckAiResult.class,
+                validator::validateCvCheck);
     }
 
     /** Mülakatın ilk sorusu. */
