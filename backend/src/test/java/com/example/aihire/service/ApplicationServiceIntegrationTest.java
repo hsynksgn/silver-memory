@@ -209,13 +209,85 @@ class ApplicationServiceIntegrationTest extends AbstractServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("Hızlı analiz senkron sonuç döner ve başvuru kaydı bırakmaz")
-    void quickAnalyze() {
-        var result = service.quickAnalyze(principal(candidate), "Java ve Docker bilen geliştirici arıyoruz.",
-                new MockMultipartFile("file", "cv.pdf", "application/pdf", TestPdfs.pdf(1, TestPdfs.SAMPLE_CV)));
+    @DisplayName("CV kontrolü ilan id ile rapor döner (ATS dahil) ve başvuru kaydı bırakmaz")
+    void cvKontroluIlanIdIleRaporDonerVeKayitBirakmaz() {
+        var report = service.cvCheck(principal(candidate), job.getId(), null, sampleCv());
 
-        assertThat(result.matchScore()).isEqualTo(100); // ilandaki iki teknoloji de CV'de
+        assertThat(report.verdict()).isNotBlank();
+        assertThat(report.summary()).isNotBlank();
+        assertThat(report.requirements()).isNotEmpty();
+        assertThat(report.improvements()).isNotEmpty();
+        assertThat(report.ats().checks()).hasSize(6);
+        assertThat(report.ats().score()).isBetween(0, 100);
+        assertThat(report.ats().keywords()).isNotEmpty();
         assertThat(applicationRepository.count()).isZero();
+    }
+
+    @Test
+    @DisplayName("CV kontrolü yapıştırılan ilan metniyle çalışır")
+    void cvKontroluIlanMetniyleCalisir() {
+        var report = service.cvCheck(principal(candidate), null, "Java ve Docker bilen geliştirici arıyoruz.", sampleCv());
+
+        assertThat(report.matchScore()).isBetween(0, 100);
+        assertThat(report.ats().checks()).hasSize(6);
+        assertThat(applicationRepository.count()).isZero();
+    }
+
+    @Test
+    @DisplayName("CV kontrolünde ilan id ve ilan metni ikisi birden ya da hiçbiri verilirse 400")
+    void cvKontroluIkiGirdiBirdenVeyaHicbiri400() {
+        assertThatThrownBy(() -> service.cvCheck(principal(candidate), job.getId(), "metin", sampleCv()))
+                .isInstanceOf(com.example.aihire.exception.BadRequestException.class)
+                .hasMessage("İlan seçin ya da ilan metnini yapıştırın (ikisi birden olmaz).");
+        assertThatThrownBy(() -> service.cvCheck(principal(candidate), null, null, sampleCv()))
+                .isInstanceOf(com.example.aihire.exception.BadRequestException.class);
+        assertThatThrownBy(() -> service.cvCheck(principal(candidate), null, "   ", sampleCv()))
+                .isInstanceOf(com.example.aihire.exception.BadRequestException.class);
+    }
+
+    @Test
+    @DisplayName("CV kontrolü kapalı ilanda 422 (başvuruyla aynı mesaj)")
+    void cvKontroluKapaliIlan422() {
+        job.setActive(false);
+        jobPostingRepository.save(job);
+
+        assertThatThrownBy(() -> service.cvCheck(principal(candidate), job.getId(), null, sampleCv()))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessage("Bu ilan başvuruya kapalı.");
+    }
+
+    @Test
+    @DisplayName("CV kontrolü olmayan ilanda 404")
+    void cvKontroluOlmayanIlan404() {
+        assertThatThrownBy(() -> service.cvCheck(principal(candidate), 999_999L, null, sampleCv()))
+                .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    @DisplayName("CV kontrolü: modelin CV'de geçmeyen 'before' alıntısı boşaltılır, öneri kalır")
+    void cvKontroluCvdeOlmayanAlintiyiBosaltir() {
+        var ai = new com.example.aihire.dto.response.CvCheckAiResult("Orta", "Özet", 60,
+                List.of(), List.of(), List.of(),
+                List.of(),
+                List.of(new com.example.aihire.dto.response.CvCheckAiResult.Improvement(
+                                com.example.aihire.enums.ImprovementPriority.HIGH, "Uydurma", "Detay",
+                                "CV'de hiç geçmeyen bir cümle", "Sipariş sistemini [%X] kat hızlandırdım."),
+                        new com.example.aihire.dto.response.CvCheckAiResult.Improvement(
+                                com.example.aihire.enums.ImprovementPriority.LOW, "Gerçek", "Detay",
+                                "Deneyim:   4 YIL Java  ve Spring Boot", "Java ile 4 yıl.")),
+                List.of());
+        org.mockito.Mockito.doReturn(ai).when(geminiService).cvCheck(any(), any());
+
+        var report = service.cvCheck(principal(candidate), job.getId(), null, sampleCv());
+
+        assertThat(report.improvements().get(0).before()).isEmpty();
+        assertThat(report.improvements().get(0).after()).isNotBlank();
+        // CV'de (büyük/küçük harf ve boşluk farkıyla) geçen alıntı korunur
+        assertThat(report.improvements().get(1).before()).isEqualTo("Deneyim:   4 YIL Java  ve Spring Boot");
+    }
+
+    private MockMultipartFile sampleCv() {
+        return new MockMultipartFile("file", "cv.pdf", "application/pdf", TestPdfs.pdf(1, TestPdfs.SAMPLE_CV));
     }
 
     @Test

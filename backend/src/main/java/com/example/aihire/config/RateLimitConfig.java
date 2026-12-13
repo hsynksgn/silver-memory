@@ -16,7 +16,7 @@ import java.util.List;
  * | Uç                                     | Limit       | Anahtar   |
  * |----------------------------------------|-------------|-----------|
  * | POST /api/auth/login, /register        | 10 / dakika | IP        |
- * | POST /api/applications/quick-analyze   | 10 / saat   | Kullanıcı |
+ * | POST /api/applications/cv-check         | 10 / saat   | Kullanıcı |
  * | POST /api/applications/apply           | 20 / gün    | Kullanıcı |
  * | POST /api/applications/batch-upload    | 10 / saat   | Kullanıcı |
  * | POST /api/interviews/start/*           | 5 / gün     | Kullanıcı |
@@ -37,7 +37,7 @@ public class RateLimitConfig {
         return List.of(
                 RateLimitRule.of("login", HttpMethod.POST, "/api/auth/login", 10, MINUTE, KeyType.IP),
                 RateLimitRule.of("register", HttpMethod.POST, "/api/auth/register", 10, MINUTE, KeyType.IP),
-                RateLimitRule.of("quick-analyze", HttpMethod.POST, "/api/applications/quick-analyze", 10, HOUR, KeyType.USER),
+                RateLimitRule.of("cv-check", HttpMethod.POST, "/api/applications/cv-check", 10, HOUR, KeyType.USER),
                 RateLimitRule.of("apply", HttpMethod.POST, "/api/applications/apply", 20, DAY, KeyType.USER),
                 RateLimitRule.of("batch-upload", HttpMethod.POST, "/api/applications/batch-upload", 10, HOUR, KeyType.USER),
                 RateLimitRule.of("interview-start", HttpMethod.POST, "/api/interviews/start/*", 5, DAY, KeyType.USER),

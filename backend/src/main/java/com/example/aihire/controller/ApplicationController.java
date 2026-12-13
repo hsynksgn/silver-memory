@@ -2,7 +2,7 @@ package com.example.aihire.controller;
 
 import com.example.aihire.dto.request.ApplicationSearchCriteria;
 import com.example.aihire.dto.request.UpdateApplicationStatusRequest;
-import com.example.aihire.dto.response.AiAnalysisResult;
+import com.example.aihire.dto.response.CvCheckReport;
 import com.example.aihire.dto.response.ApplicationDetailResponse;
 import com.example.aihire.dto.response.ApplicationResponse;
 import com.example.aihire.dto.response.BatchUploadResponse;
@@ -18,7 +18,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ContentDisposition;
@@ -83,16 +82,17 @@ public class ApplicationController {
         return batchUploadService.upload(principal, jobId, files == null ? List.of() : files, consentDeclared);
     }
 
-    /** Kayıt bırakmayan anlık uyum analizi (dışarıdan kopyalanan ilan metni + PDF). */
-    @PostMapping(path = "/quick-analyze", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasAnyRole('CANDIDATE', 'RECRUITER')")
-    @Operation(summary = "Hızlı dış ilan analizi")
-    public AiAnalysisResult quickAnalyze(@AuthenticationPrincipal UserPrincipal principal,
-                                         @RequestParam @NotBlank(message = "İlan metni boş olamaz")
-                                         @Size(max = 10000, message = "İlan metni en fazla 10.000 karakter olabilir")
-                                         String jobText,
-                                         @RequestParam("file") MultipartFile file) {
-        return applicationService.quickAnalyze(principal, jobText, file);
+    /** Başvurmadan önce CV kontrolü + ATS raporu (ilan id'si ya da yapıştırılan ilan metni + PDF); kayıt bırakmaz. */
+    @PostMapping(path = "/cv-check", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasRole('CANDIDATE')")
+    @Operation(summary = "CV kontrolü ve ATS raporu")
+    public CvCheckReport cvCheck(@AuthenticationPrincipal UserPrincipal principal,
+                                 @RequestParam(required = false) Long jobId,
+                                 @RequestParam(required = false)
+                                 @Size(max = 10000, message = "İlan metni en fazla 10.000 karakter olabilir")
+                                 String jobText,
+                                 @RequestParam("file") MultipartFile file) {
+        return applicationService.cvCheck(principal, jobId, jobText, file);
     }
 
     @GetMapping("/my")

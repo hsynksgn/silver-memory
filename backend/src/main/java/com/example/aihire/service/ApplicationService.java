@@ -2,7 +2,8 @@ package com.example.aihire.service;
 
 import com.example.aihire.config.CacheConfig;
 import com.example.aihire.dto.request.ApplicationSearchCriteria;
-import com.example.aihire.dto.response.AiAnalysisResult;
+import com.example.aihire.dto.response.CvCheckAiResult;
+import com.example.aihire.dto.response.CvCheckReport;
 import com.example.aihire.dto.response.ApplicationDetailResponse;
 import com.example.aihire.dto.response.ApplicationResponse;
 import com.example.aihire.dto.response.CandidateComparisonDto;
@@ -10,10 +11,10 @@ import com.example.aihire.dto.response.PageResponse;
 import com.example.aihire.entity.Application;
 import com.example.aihire.entity.JobPosting;
 import com.example.aihire.entity.User;
-import com.example.aihire.enums.AiOperation;
 import com.example.aihire.enums.ApplicationSource;
 import com.example.aihire.enums.ApplicationStatus;
 import com.example.aihire.exception.AccessDeniedBusinessException;
+import com.example.aihire.exception.BadRequestException;
 import com.example.aihire.exception.BusinessRuleException;
 import com.example.aihire.exception.DuplicateResourceException;
 import com.example.aihire.exception.ResourceNotFoundException;
@@ -62,6 +63,7 @@ public class ApplicationService {
     private final PdfService pdfService;
     private final PiiMaskingService piiMaskingService;
     private final GeminiService geminiService;
+    private final AtsInspector atsInspector;
     private final FileStorageService fileStorageService;
     private final AsyncAnalysisService asyncAnalysisService;
     private final CacheService cacheService;
@@ -72,6 +74,7 @@ public class ApplicationService {
     public ApplicationService(ApplicationRepository applicationRepository, JobPostingRepository jobPostingRepository,
                               UserRepository userRepository, OwnershipGuard ownershipGuard, PdfService pdfService,
                               PiiMaskingService piiMaskingService, GeminiService geminiService,
+                              AtsInspector atsInspector,
                               FileStorageService fileStorageService, AsyncAnalysisService asyncAnalysisService,
                               CacheService cacheService, ApplicationMapper mapper,
                               TransactionTemplate transactionTemplate, Clock clock) {
@@ -82,6 +85,7 @@ public class ApplicationService {
         this.pdfService = pdfService;
         this.piiMaskingService = piiMaskingService;
         this.geminiService = geminiService;
+        this.atsInspector = atsInspector;
         this.fileStorageService = fileStorageService;
         this.asyncAnalysisService = asyncAnalysisService;
         this.cacheService = cacheService;
@@ -141,15 +145,62 @@ public class ApplicationService {
     }
 
     /**
-     * Hızlı dış ilan analizi: kayıt bırakmaz, sonucu senkron döner (yalnızca {@code ai_call_logs} yazılır).
+     * Adayın başvurmadan önce PDF CV'sini bir ilana (kayıtlı ilan ya da yapıştırılan metin) göre kontrol ettirmesi:
+     * Gemini içerik değerlendirmesi + sunucuda hesaplanan ATS raporu. Hiçbir şey kaydedilmez
+     * (yalnızca {@code ai_call_logs} yazılır); ilan transaction'ı Gemini çağrısından önce kapanır.
+     *
+     * @param jobId   kayıtlı ilanın id'si (jobText ile birlikte verilemez)
+     * @param jobText yapıştırılan ilan metni (jobId ile birlikte verilemez)
+     * @throws BadRequestException       ikisi birden ya da hiçbiri verilirse (400)
+     * @throws ResourceNotFoundException ilan yoksa (404)
+     * @throws BusinessRuleException     ilan kapalıysa (422)
      */
-    public AiAnalysisResult quickAnalyze(UserPrincipal principal, String jobText, MultipartFile file) {
-        if (principal == null) {
-            throw new AccessDeniedBusinessException("Bu işlem için giriş yapmalısınız.");
+    public CvCheckReport cvCheck(UserPrincipal principal, Long jobId, String jobText, MultipartFile file) {
+        requireCandidate(principal);
+        boolean hasText = jobText != null && !jobText.isBlank();
+        if ((jobId != null) == hasText) {
+            throw new BadRequestException("İlan seçin ya da ilan metnini yapıştırın (ikisi birden olmaz).");
         }
+        JobContext job;
+        if (jobId != null) {
+            // open-in-view kapalı: lazy alanlar transaction içinde JobContext'e kopyalanır
+            job = transactionTemplate.execute(status -> {
+                JobPosting posting = jobPostingRepository.findById(jobId)
+                        .orElseThrow(() -> ResourceNotFoundException.of("İlan", jobId));
+                if (!posting.isActive()) {
+                    throw new BusinessRuleException("Bu ilan başvuruya kapalı.");
+                }
+                return JobContext.from(posting);
+            });
+        } else {
+            job = JobContext.fromText(jobText.strip());
+        }
+
         PdfService.ExtractedPdf pdf = pdfService.extract(file);
-        return geminiService.analyze(piiMaskingService.mask(pdf.text()), JobContext.fromText(jobText.strip()),
-                AiOperation.QUICK_ANALYSIS);
+        String maskedCv = piiMaskingService.mask(pdf.text());
+        CvCheckAiResult ai = geminiService.cvCheck(maskedCv, job);
+
+        // Modelin uydurduğu 'before' alıntısı (CV'de geçmeyen) boşaltılır; öneri kalır
+        String foldedCv = normalizeForQuote(maskedCv);
+        List<CvCheckAiResult.Improvement> improvements = ai.improvements().stream()
+                .map(i -> i.before() == null || i.before().isBlank() || foldedCv.contains(normalizeForQuote(i.before()))
+                        ? i
+                        : new CvCheckAiResult.Improvement(i.priority(), i.title(), i.detail(), "", i.after()))
+                .toList();
+
+        // ATS CV'yi ham haliyle görür: anahtar kelimeler maskesiz metinde aranır
+        List<CvCheckReport.AtsCheck> checks = atsInspector.inspect(pdf);
+        List<CvCheckReport.KeywordMatch> keywords = atsInspector.matchKeywords(pdf.text(), ai.keywords());
+        int coverage = AtsInspector.keywordCoverage(keywords);
+        CvCheckReport.Ats ats = new CvCheckReport.Ats(AtsInspector.atsScore(coverage, checks), coverage, keywords,
+                checks, ai.contentIssues());
+        return new CvCheckReport(ai.verdict(), ai.summary(), ai.matchScore(), ai.scoreBreakdown(), ai.requirements(),
+                improvements, ai.interviewQuestions(), ats);
+    }
+
+    /** Alıntı karşılaştırması için harf büyüklüğü ve boşluk farklarını giderir. */
+    private static String normalizeForQuote(String text) {
+        return AiResponseValidator.foldCase(text).replaceAll("\\s+", " ");
     }
 
     /** Adayın kendi başvuruları. */

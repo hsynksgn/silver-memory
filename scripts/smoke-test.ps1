@@ -136,6 +136,11 @@ try {
         'Uygulamalari Docker ile paketleyip CI hattinda yayinladim.',
         'Projeler: siparis servisi (Spring Boot, PostgreSQL), bildirim servisi (Docker).',
         'Egitim: Bilgisayar Muhendisligi lisans.')
+    # Başvurudan önce CV kontrolü: kayıt bırakmaz, ATS puanı ve şart listesi döner
+    $cvCheck = Invoke-Upload '/api/applications/cv-check' $candidate @("jobId=$($job.id)")
+    Assert-That ($cvCheck.ats.score -ge 0 -and $cvCheck.ats.score -le 100 -and @($cvCheck.requirements).Count -ge 3) `
+        "CV kontrolü raporu döndü (ATS puanı $($cvCheck.ats.score), $(@($cvCheck.requirements).Count) şart)"
+
     $application = Invoke-Upload '/api/applications/apply' $candidate @("jobId=$($job.id)")
     Assert-That ($application.id -gt 0) "başvuru alındı (id $($application.id), durum $($application.status))"
 

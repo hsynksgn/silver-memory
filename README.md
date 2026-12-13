@@ -275,7 +275,7 @@ gerekmez. Kapsam raporu çalıştırmanın "Artifacts" bölümünden indirilebil
 - **Herkese açık uçlar:** kayıt/giriş, `GET /api/jobs`, `GET /api/jobs/{id}`, `GET /api/sse/subscribe` (ticket ile),
   `/actuator/health`, `/actuator/info`, Swagger (açıksa). Geri kalan her şey giriş ister.
 - **SSE:** JWT URL'de taşınmaz. İstemci `POST /api/sse/ticket` ile 60 sn geçerli, tek kullanımlık bir ticket alır.
-- **Rate limit** (bellek içi, tek instance): giriş/kayıt IP başına 10/dk; quick-analyze 10/saat, başvuru 20/gün,
+- **Rate limit** (bellek içi, tek instance): giriş/kayıt IP başına 10/dk; cv-check 10/saat, başvuru 20/gün,
   toplu yükleme 10/saat, mülakat başlatma 5/gün, cevap 60/saat, profil CV 10/gün (kullanıcı başına).
 - **Açılış doğrulaması:** `JWT_SECRET` 32 bayttan kısaysa veya mock kapalıyken `GEMINI_API_KEY` / `GEMINI_MODEL` boşsa
   uygulama başlamaz ve tüm sorunları tek mesajda listeler.

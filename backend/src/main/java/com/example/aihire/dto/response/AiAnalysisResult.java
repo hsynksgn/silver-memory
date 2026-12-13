@@ -5,8 +5,7 @@ import java.util.List;
 /**
  * Yapay zekânın CV + ilan analizinin yapılandırılmış sonucu.
  * <p>
- * Gemini'den structured output olarak bu şemada JSON istenir; aynı nesne
- * hızlı analiz (quick-analyze) ucunun yanıtı olarak da döner.
+ * Gemini'den structured output olarak bu şemada JSON istenir; başvuru sonrası analizin sonucudur.
  *
  * @param candidateName                CV'den çıkarılan aday adı (yalnızca görüntüleme amaçlı, puanlamada kullanılmaz)
  * @param matchScore                   uyum skoru (0..100)

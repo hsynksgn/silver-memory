@@ -52,6 +52,16 @@ class RateLimitFilterTest {
     }
 
     @Test
+    @DisplayName("CV kontrolü: kullanıcı başına saatte 10; 11. istek 429")
+    void cvCheckLimitedPerUser() throws Exception {
+        authenticateAs(1L);
+        for (int i = 0; i < 10; i++) {
+            assertThat(call("POST", "/api/applications/cv-check", "10.0.0.1").getStatus()).isEqualTo(200);
+        }
+        assertThat(call("POST", "/api/applications/cv-check", "10.0.0.1").getStatus()).isEqualTo(429);
+    }
+
+    @Test
     @DisplayName("Mülakat başlatma: kullanıcı başına günde 5; kullanıcılar birbirini etkilemez")
     void interviewStartLimitedPerUser() throws Exception {
         authenticateAs(1L);
@@ -68,7 +78,7 @@ class RateLimitFilterTest {
     @DisplayName("Kullanıcı bazlı kuralda oturum yoksa sayılmaz (401'i yetkilendirme verir)")
     void anonymousNotCountedForUserRules() throws Exception {
         for (int i = 0; i < 30; i++) {
-            assertThat(call("POST", "/api/applications/quick-analyze", "10.0.0.1").getStatus()).isEqualTo(200);
+            assertThat(call("POST", "/api/applications/cv-check", "10.0.0.1").getStatus()).isEqualTo(200);
         }
     }
 

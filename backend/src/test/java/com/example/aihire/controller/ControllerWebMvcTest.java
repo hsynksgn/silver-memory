@@ -222,16 +222,24 @@ class ControllerWebMvcTest {
     }
 
     @Test
-    @DisplayName("Hızlı analiz: aday ve İK kullanabilir; ilan metni 10.000 karakteri aşarsa 400")
-    void quickAnalyze() throws Exception {
-        mockMvc.perform(multipart("/api/applications/quick-analyze").file(pdf("file", "cv.pdf"))
-                        .param("jobText", "Java geliştirici").header(HttpHeaders.AUTHORIZATION, bearer(RECRUITER)))
+    @DisplayName("CV kontrolü yalnızca aday kullanabilir (İK 403)")
+    void cvKontroluYalnizcaAday() throws Exception {
+        mockMvc.perform(multipart("/api/applications/cv-check").file(pdf("file", "cv.pdf"))
+                        .param("jobId", "5").header(HttpHeaders.AUTHORIZATION, bearer(RECRUITER)))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(multipart("/api/applications/cv-check").file(pdf("file", "cv.pdf"))
+                        .param("jobId", "5").header(HttpHeaders.AUTHORIZATION, bearer(CANDIDATE)))
                 .andExpect(status().isOk());
-        mockMvc.perform(multipart("/api/applications/quick-analyze").file(pdf("file", "cv.pdf"))
+        verify(applicationService).cvCheck(any(), eq(5L), isNull(), any());
+    }
+
+    @Test
+    @DisplayName("CV kontrolünde ilan metni 10.000 karakteri aşarsa 400")
+    void cvKontroluIlanMetni10000KarakteriAsarsa400() throws Exception {
+        mockMvc.perform(multipart("/api/applications/cv-check").file(pdf("file", "cv.pdf"))
                         .param("jobText", "x".repeat(10_001)).header(HttpHeaders.AUTHORIZATION, bearer(CANDIDATE)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
-        verify(applicationService).quickAnalyze(any(), eq("Java geliştirici"), any());
     }
 
     @Test
