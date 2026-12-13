@@ -8,6 +8,10 @@ import org.apache.pdfbox.pdmodel.encryption.StandardProtectionPolicy;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 
+import org.apache.pdfbox.pdmodel.graphics.image.LosslessFactory;
+import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
+
+import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -35,6 +39,22 @@ public final class TestPdfs {
     public static byte[] pdf(int pages, String text) {
         try (PDDocument document = new PDDocument()) {
             fill(document, pages, text);
+            return save(document);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /** Tek sayfasında metin ve küçük bir görsel bulunan PDF (ATS görsel kontrolü testi için). */
+    public static byte[] imagePdf(String text) {
+        try (PDDocument document = new PDDocument()) {
+            fill(document, 1, text);
+            BufferedImage image = new BufferedImage(8, 8, BufferedImage.TYPE_INT_RGB);
+            PDImageXObject xObject = LosslessFactory.createFromImage(document, image);
+            try (PDPageContentStream stream = new PDPageContentStream(
+                    document, document.getPage(0), PDPageContentStream.AppendMode.APPEND, true)) {
+                stream.drawImage(xObject, 400, 600, 50, 50);
+            }
             return save(document);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
