@@ -35,6 +35,43 @@ public final class AiResponseSchemas {
                 "projectVerificationQuestions", array(string(), 3, 3)));
     }
 
+    /** CV kontrolü içerik değerlendirmesi → {@code CvCheckAiResult}. */
+    public static Map<String, Object> cvCheck() {
+        Map<String, Object> importance = enumOf("REQUIRED", "PREFERRED");
+        Map<String, Object> scoreItem = object(ordered(
+                "category", enumOf("TECHNICAL_SKILLS", "EXPERIENCE", "EDUCATION", "PROJECTS"),
+                "score", integer(0, 100),
+                "comment", string()));
+        Map<String, Object> requirement = object(ordered(
+                "requirement", string(),
+                "importance", importance,
+                "status", enumOf("MET", "PARTIAL", "MISSING"),
+                "evidence", string(),
+                "note", string()));
+        Map<String, Object> keyword = object(ordered(
+                "term", string(),
+                "importance", importance));
+        Map<String, Object> issue = object(ordered(
+                "issue", string(),
+                "suggestion", string()));
+        Map<String, Object> improvement = object(ordered(
+                "priority", enumOf("HIGH", "MEDIUM", "LOW"),
+                "title", string(),
+                "detail", string(),
+                "before", string(),
+                "after", string()));
+        return object(ordered(
+                "verdict", string(),
+                "summary", string(),
+                "matchScore", integer(0, 100),
+                "scoreBreakdown", array(scoreItem, 4, 4),
+                "requirements", array(requirement, 3, 12),
+                "keywords", array(keyword, 5, 20),
+                "contentIssues", array(issue, 0, 6),
+                "improvements", array(improvement, 3, 8),
+                "interviewQuestions", array(string(), 3, 3)));
+    }
+
     /** Mülakat sorusu → {@code InterviewQuestionResult}. */
     public static Map<String, Object> question() {
         return object(ordered(
@@ -57,6 +94,14 @@ public final class AiResponseSchemas {
 
     private static Map<String, Object> string() {
         return Map.of("type", "STRING");
+    }
+
+    /** Sabit değerli (enum) metin alanı. */
+    private static Map<String, Object> enumOf(String... values) {
+        Map<String, Object> schema = new LinkedHashMap<>();
+        schema.put("type", "STRING");
+        schema.put("enum", List.of(values));
+        return schema;
     }
 
     private static Map<String, Object> integer(int min, int max) {

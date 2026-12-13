@@ -1,12 +1,16 @@
 package com.example.aihire.service;
 
 import com.example.aihire.dto.response.AiAnalysisResult;
+import com.example.aihire.dto.response.CvCheckAiResult;
+import com.example.aihire.enums.RequirementStatus;
+import com.example.aihire.enums.ScoreCategory;
 import com.example.aihire.dto.response.InterviewEvaluationResult;
 import com.example.aihire.dto.response.InterviewQuestionResult;
 import com.example.aihire.dto.response.RoadmapWeekDto;
 import com.example.aihire.exception.AiResponseValidationException;
 import org.springframework.stereotype.Component;
 
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -51,6 +55,70 @@ public class AiResponseValidator {
             requireText(week.expectedOutcome(), "careerRoadmap.expectedOutcome");
         }
         require(weeks.equals(Set.of(1, 2, 3, 4)), "careerRoadmap hafta numaraları 1, 2, 3, 4 olmalı.");
+    }
+
+    /**
+     * CV kontrolü: puanlar 0-100, kırılım tam 4 farklı kategori, şart 3-12, anahtar kelime 5-20 (büyük/küçük
+     * harf farkıyla tekrarsız), içerik sorunu en fazla 6, öneri 3-8, tam 3 soru. Karşılanan (MET) şart CV'den
+     * kanıt içermelidir; kısmi/eksik şartta kanıt zorunlu değildir.
+     */
+    public void validateCvCheck(CvCheckAiResult result) {
+        require(result != null, "CV kontrol yanıtı boş.");
+        requireText(result.verdict(), "verdict");
+        requireText(result.summary(), "summary");
+        requireScore(result.matchScore());
+
+        List<CvCheckAiResult.ScoreItem> breakdown = result.scoreBreakdown();
+        requireSize(breakdown, "scoreBreakdown", 4, 4);
+        Set<ScoreCategory> categories = EnumSet.noneOf(ScoreCategory.class);
+        for (CvCheckAiResult.ScoreItem item : breakdown) {
+            require(item != null && item.category() != null, "scoreBreakdown.category boş olamaz.");
+            require(categories.add(item.category()), "scoreBreakdown kategorileri birbirinden farklı olmalı.");
+            requireScore(item.score());
+            requireText(item.comment(), "scoreBreakdown.comment");
+        }
+
+        List<CvCheckAiResult.RequirementCheck> requirements = result.requirements();
+        requireSize(requirements, "requirements", 3, 12);
+        for (CvCheckAiResult.RequirementCheck r : requirements) {
+            require(r != null, "requirements içinde boş eleman var.");
+            requireText(r.requirement(), "requirements.requirement");
+            require(r.importance() != null, "requirements.importance boş olamaz.");
+            require(r.status() != null, "requirements.status boş olamaz.");
+            requireText(r.note(), "requirements.note");
+            if (r.status() == RequirementStatus.MET) {
+                requireText(r.evidence(), "requirements.evidence (karşılanan şart için)");
+            }
+        }
+
+        List<CvCheckAiResult.JobKeyword> keywords = result.keywords();
+        requireSize(keywords, "keywords", 5, 20);
+        Set<String> terms = new HashSet<>();
+        for (CvCheckAiResult.JobKeyword k : keywords) {
+            require(k != null && k.importance() != null, "keywords içinde eksik eleman var.");
+            requireText(k.term(), "keywords.term");
+            require(terms.add(foldCase(k.term())), "keywords tekrar içeremez: " + k.term());
+        }
+
+        List<CvCheckAiResult.ContentIssue> issues = result.contentIssues();
+        requireSize(issues, "contentIssues", 0, 6);
+        for (CvCheckAiResult.ContentIssue i : issues) {
+            require(i != null, "contentIssues içinde boş eleman var.");
+            requireText(i.issue(), "contentIssues.issue");
+            requireText(i.suggestion(), "contentIssues.suggestion");
+        }
+
+        List<CvCheckAiResult.Improvement> improvements = result.improvements();
+        requireSize(improvements, "improvements", 3, 8);
+        for (CvCheckAiResult.Improvement i : improvements) {
+            require(i != null && i.priority() != null, "improvements içinde eksik eleman var.");
+            requireText(i.title(), "improvements.title");
+            requireText(i.detail(), "improvements.detail");
+            // before/after boş olabilir (alıntı yoksa); null ise yine de geçersiz sayılır.
+            require(i.before() != null && i.after() != null, "improvements.before/after eksik.");
+        }
+
+        requireList(result.interviewQuestions(), "interviewQuestions", 3, 3);
     }
 
     /** Mülakat sorusu: metin dolu olmalı. */
@@ -114,6 +182,12 @@ public class AiResponseValidator {
 
     private static void requireText(String value, String field) {
         require(value != null && !value.isBlank(), field + " boş olamaz.");
+    }
+
+    private static void requireSize(List<?> list, String field, int min, int max) {
+        require(list != null, field + " eksik.");
+        require(list.size() >= min && list.size() <= max,
+                field + " " + min + "-" + max + " eleman olmalı (gelen: " + list.size() + ").");
     }
 
     private static void requireList(List<String> list, String field, int min, int max) {
