@@ -316,3 +316,75 @@ export interface QuickAnalysis {
   careerRoadmap: RoadmapWeek[] | null
   projectVerificationQuestions: string[] | null
 }
+
+// --- CV kontrolü ve ATS raporu (backend: CvCheckReport; hiçbir şey kaydedilmez) ---
+
+export type ScoreCategory = 'TECHNICAL_SKILLS' | 'EXPERIENCE' | 'EDUCATION' | 'PROJECTS'
+export type RequirementImportance = 'REQUIRED' | 'PREFERRED'
+export type RequirementStatus = 'MET' | 'PARTIAL' | 'MISSING'
+export type ImprovementPriority = 'HIGH' | 'MEDIUM' | 'LOW'
+
+/** Uyum puanının kategori kırılımı (tam 4 kategori). */
+export interface ScoreItem {
+  category: ScoreCategory
+  score: number
+  comment: string
+}
+
+/** İlanın tek bir şartı ve CV'nin onu karşılama durumu. `evidence` ve `note` boş metin olabilir. */
+export interface RequirementCheck {
+  requirement: string
+  importance: RequirementImportance
+  status: RequirementStatus
+  evidence: string
+  note: string
+}
+
+/** CV için iyileştirme önerisi. `before` boşsa CV'den alıntı yoktur; yalnızca `after` (öneri) gösterilir. */
+export interface Improvement {
+  priority: ImprovementPriority
+  title: string
+  detail: string
+  before: string
+  after: string
+}
+
+export interface ContentIssue {
+  issue: string
+  suggestion: string
+}
+
+/** İlan anahtar kelimesinin CV'de birebir bulunup bulunmadığı (sunucuda ölçülür). */
+export interface KeywordMatch {
+  term: string
+  importance: RequirementImportance
+  found: boolean
+}
+
+/** Tek bir ATS biçim kontrolü. */
+export interface AtsCheck {
+  key: string
+  label: string
+  passed: boolean
+  detail: string
+}
+
+/** ATS ölçümü: puan = %60 anahtar kelime kapsamı + %40 biçim kontrolleri. */
+export interface Ats {
+  score: number
+  keywordCoverage: number
+  keywords: KeywordMatch[]
+  checks: AtsCheck[]
+  contentIssues: ContentIssue[]
+}
+
+export interface CvCheckReport {
+  verdict: string
+  summary: string
+  matchScore: number
+  scoreBreakdown: ScoreItem[]
+  requirements: RequirementCheck[]
+  improvements: Improvement[]
+  interviewQuestions: string[]
+  ats: Ats
+}

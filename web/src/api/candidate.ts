@@ -3,6 +3,7 @@ import { api } from './client'
 import type {
   Application,
   ApplicationDetail,
+  CvCheckReport,
   InterviewSession,
   Job,
   JobSearchFilters,
@@ -136,6 +137,26 @@ export async function quickAnalyze(jobText: string, file: File): Promise<QuickAn
   form.append('jobText', jobText)
   form.append('file', file)
   const { data } = await api.post<QuickAnalysis>('/applications/quick-analyze', form, {
+    timeout: AI_TIMEOUT_MS,
+  })
+  return data
+}
+
+// --- CV kontrolü -----------------------------------------------------------
+
+/**
+ * PDF CV'yi bir ilana (`jobId`) ya da yapıştırılan ilan metnine (`jobText`) göre kontrol eder; uyum + ATS raporu döner.
+ * Hiçbir şey kaydedilmez ve başvuru sayılmaz. Saatte 10 istek sınırı vardır (429); kapalı ilan 422.
+ */
+export async function checkCv(
+  target: { jobId: number } | { jobText: string },
+  file: File,
+): Promise<CvCheckReport> {
+  const form = new FormData()
+  if ('jobId' in target) form.append('jobId', String(target.jobId))
+  else form.append('jobText', target.jobText)
+  form.append('file', file)
+  const { data } = await api.post<CvCheckReport>('/applications/cv-check', form, {
     timeout: AI_TIMEOUT_MS,
   })
   return data
