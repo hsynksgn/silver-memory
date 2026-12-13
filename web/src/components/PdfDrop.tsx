@@ -4,7 +4,7 @@ import { useDropzone } from 'react-dropzone'
 export const MAX_PDF_BYTES = 5 * 1024 * 1024
 
 /**
- * Tek PDF seçme alanı (sürükle-bırak veya tıkla). Başvuru, profil CV'si ve hızlı analizde ortak.
+ * Tek PDF seçme alanı (sürükle-bırak veya tıkla). Başvuru, profil CV'si ve CV kontrolünde ortak.
  * Seçilen dosya üst bileşende tutulur; reddedilen dosya için Türkçe hata gösterilir.
  */
 export function PdfDrop({

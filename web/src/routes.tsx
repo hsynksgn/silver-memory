@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { Outlet, type RouteObject } from 'react-router'
+import { Navigate, Outlet, type RouteObject } from 'react-router'
 import { RequireAuth } from './auth/RequireAuth'
 import { RootRedirect } from './auth/RootRedirect'
 import { AppLayout } from './layout/AppLayout'
@@ -65,9 +65,10 @@ export const routes: RouteObject[] = [
                 lazy: page(() => import('./pages/candidate/MyApplicationPage'), 'MyApplicationPage'),
               },
               {
-                path: 'hizli-analiz',
-                lazy: page(() => import('./pages/candidate/QuickAnalyzePage'), 'QuickAnalyzePage'),
+                path: 'cv-kontrolu',
+                lazy: page(() => import('./pages/candidate/CvCheckPage'), 'CvCheckPage'),
               },
+              { path: 'hizli-analiz', element: <Navigate to="/aday/cv-kontrolu" replace /> },
               { path: 'ayarlar', lazy: page(() => import('./pages/candidate/SettingsPage'), 'SettingsPage') },
             ],
           },

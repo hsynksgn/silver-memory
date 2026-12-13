@@ -1,10 +1,11 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { applyToJob, fetchPublicJob, findMyApplicationForJob } from '../../api/candidate'
+import { applyToJob, checkCv, fetchPublicJob, findMyApplicationForJob } from '../../api/candidate'
 import { getApiError, getErrorMessage } from '../../api/errors'
 import { queryKeys } from '../../api/queryKeys'
-import type { Application, Job } from '../../api/types'
+import type { Application, CvCheckReport, Job } from '../../api/types'
+import { CvCheckReportView } from '../../components/CvCheckReport'
 import { formatDate } from '../../components/format'
 import { PdfDrop } from '../../components/PdfDrop'
 import { PageBody, PageHero, Panel } from '../../components/PageHero'
@@ -12,6 +13,7 @@ import { EmptyState, ErrorState, Loading } from '../../components/states'
 import { StatTile } from '../../components/viz'
 import { StatusBadge } from '../../components/status'
 import { Alert, Button } from '../../components/ui'
+import type { UseMutationResult } from '@tanstack/react-query'
 
 /** İlan detayı ve başvuru. Aynı ilana bir kez başvurulabilir; başvurduysa form yerine başvuruya bağlantı gösterilir. */
 export function JobDetailPage() {
@@ -47,6 +49,13 @@ function ClosedJob() {
 }
 
 function JobDetail({ job }: { job: Job }) {
+  const existing = useQuery({
+    queryKey: [...queryKeys.myApplicationsAll, 'for-job', job.id],
+    queryFn: () => findMyApplicationForJob(job.id),
+  })
+  const flow = useApplyFlow(job.id)
+  // Rapor yalnızca başvuru formu görünürken (daha önce başvurulmamışken) anlamlıdır
+  const report = !existing.data && flow.check.data
   return (
     <article>
       <PageHero
@@ -76,20 +85,27 @@ function JobDetail({ job }: { job: Job }) {
             <p className="mt-8 max-w-prose whitespace-pre-line leading-relaxed">{job.description}</p>
           </Panel>
           <aside className="lg:sticky lg:top-6">
-            <ApplyPanel job={job} />
+            <ApplyPanel existing={existing} flow={flow} />
           </aside>
         </div>
+        {report && (
+          <div className="rise mt-8">
+            <CvCheckReportView
+              report={report}
+              actions={
+                <Button busy={flow.apply.isPending} onClick={() => flow.file && flow.apply.mutate(flow.file)}>
+                  Bu CV ile başvur
+                </Button>
+              }
+            />
+          </div>
+        )}
       </PageBody>
     </article>
   )
 }
 
-function ApplyPanel({ job }: { job: Job }) {
-  const existing = useQuery({
-    queryKey: [...queryKeys.myApplicationsAll, 'for-job', job.id],
-    queryFn: () => findMyApplicationForJob(job.id),
-  })
-
+function ApplyPanel({ existing, flow }: { existing: UseQueryResult<Application | null>; flow: ApplyFlow }) {
   return (
     <section
       aria-labelledby="basvur"
@@ -105,7 +121,7 @@ function ApplyPanel({ job }: { job: Job }) {
       ) : existing.data ? (
         <AlreadyApplied application={existing.data} />
       ) : (
-        <ApplyForm jobId={job.id} />
+        <ApplyForm flow={flow} />
       )}
     </section>
   )
@@ -128,10 +144,21 @@ function AlreadyApplied({ application }: { application: Application }) {
   )
 }
 
-function ApplyForm({ jobId }: { jobId: number }) {
+/** Başvuru formunun ve CV kontrolünün ortak durumu; rapor formun dışında (tam genişlikte) gösterilebilsin diye yukarıda tutulur. */
+interface ApplyFlow {
+  file: File | null
+  setFile: (file: File | null) => void
+  fileError: string | undefined
+  setFileError: (message: string | undefined) => void
+  apply: UseMutationResult<Application, Error, File>
+  check: UseMutationResult<CvCheckReport, Error, File>
+}
+
+/** Başvuru mutasyonu, CV kontrolü mutasyonu ve seçilen dosya. Dosya değişince eski rapor ve hatalar silinir. */
+function useApplyFlow(jobId: number): ApplyFlow {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const [file, setFile] = useState<File | null>(null)
+  const [file, setFileState] = useState<File | null>(null)
   const [fileError, setFileError] = useState<string>()
   const apply = useMutation({
     mutationFn: (cv: File) => applyToJob(jobId, cv),
@@ -140,6 +167,20 @@ function ApplyForm({ jobId }: { jobId: number }) {
       navigate(`/aday/basvurular/${application.id}`)
     },
   })
+  const check = useMutation({ mutationFn: (cv: File) => checkCv({ jobId }, cv) })
+  const setFile = (next: File | null) => {
+    setFileState(next)
+    setFileError(undefined)
+    apply.reset()
+    // Rapor yalnızca kontrol edilen dosyaya aittir; başka dosyayla başvurulmasın
+    check.reset()
+  }
+  return { file, setFile, fileError, setFileError, apply, check }
+}
+
+function ApplyForm({ flow }: { flow: ApplyFlow }) {
+  const { file, setFile, fileError, setFileError, apply, check } = flow
+  const busy = apply.isPending || check.isPending
 
   return (
     <div className="mt-3 space-y-4">
@@ -147,24 +188,25 @@ function ApplyForm({ jobId }: { jobId: number }) {
         CV’ni yapay zekâ ilanla karşılaştırır; uyum puanını, eksiklerini ve sana özel 4 haftalık bir gelişim
         planını birkaç dakika içinde görürsün.
       </p>
-      <PdfDrop
-        label="Başvuru için CV seç"
-        file={file}
-        onChange={(next) => {
-          setFile(next)
-          setFileError(undefined)
-          apply.reset()
-        }}
-        error={fileError}
-        disabled={apply.isPending}
-      />
+      <PdfDrop label="Başvuru için CV seç" file={file} onChange={setFile} error={fileError} disabled={busy} />
       {apply.isError && <Alert tone="danger">{getErrorMessage(apply.error)}</Alert>}
+      {check.isError && <Alert tone="danger">{getErrorMessage(check.error)}</Alert>}
       <Button
         className="w-full"
         busy={apply.isPending}
+        disabled={check.isPending}
         onClick={() => (file ? apply.mutate(file) : setFileError('Başvurmak için CV’ni seç'))}
       >
         Başvur
+      </Button>
+      <Button
+        variant="secondary"
+        className="w-full"
+        busy={check.isPending}
+        disabled={!file || apply.isPending}
+        onClick={() => file && check.mutate(file)}
+      >
+        {check.isPending ? 'CV kontrol ediliyor…' : 'Önce CV’mi kontrol et'}
       </Button>
     </div>
   )

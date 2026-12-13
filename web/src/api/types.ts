@@ -304,19 +304,6 @@ export interface SubmitAnswerResult {
   overallScore: number | null
 }
 
-/** Hızlı dış ilan analizi sonucu; veritabanına başvuru kaydı yazılmaz. */
-export interface QuickAnalysis {
-  candidateName: string | null
-  matchScore: number
-  scoreRationale: string
-  matchedSkills: string[] | null
-  strengths: string[] | null
-  missingSkills: string[] | null
-  summary: string | null
-  careerRoadmap: RoadmapWeek[] | null
-  projectVerificationQuestions: string[] | null
-}
-
 // --- CV kontrolü ve ATS raporu (backend: CvCheckReport; hiçbir şey kaydedilmez) ---
 
 export type ScoreCategory = 'TECHNICAL_SKILLS' | 'EXPERIENCE' | 'EDUCATION' | 'PROJECTS'

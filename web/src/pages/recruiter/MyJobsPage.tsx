@@ -107,7 +107,7 @@ function JobRow({ item: { job, applicationCount }, most }: { item: RecruiterJob;
           </p>
         </div>
         {job.active ? (
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-success">
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-success-deep">
             <span aria-hidden className="size-1.5 rounded-full bg-success" />
             Yayında
           </span>

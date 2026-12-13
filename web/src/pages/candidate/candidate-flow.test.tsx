@@ -4,7 +4,7 @@ import { AxiosError, AxiosHeaders } from 'axios'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as authApi from '../../api/auth'
 import * as api from '../../api/candidate'
-import type { InterviewSession, InterviewTurn } from '../../api/types'
+import type { CvCheckReport, InterviewSession, InterviewTurn } from '../../api/types'
 import { answerDraft } from '../../candidate/interview'
 import { page, testApplication, testDetail, testInterview, testJob } from '../../test/fixtures'
 import { readSession } from '../../api/session'
@@ -19,6 +19,20 @@ vi.mock('../../api/candidate', async (importOriginal) => {
 })
 
 const candidate = testUser({ id: 5, email: 'ayse@example.com' })
+const REPORT_VERDICT = 'Backend şartlarının çoğunu karşılıyorsun; Docker deneyimini görünür kıl.'
+
+function testReport(): CvCheckReport {
+  return {
+    verdict: REPORT_VERDICT,
+    summary: 'Java güçlü.',
+    matchScore: 72,
+    scoreBreakdown: [{ category: 'TECHNICAL_SKILLS', score: 80, comment: 'Java güçlü.' }],
+    requirements: [],
+    improvements: [],
+    interviewQuestions: [],
+    ats: { score: 81, keywordCoverage: 75, keywords: [], checks: [], contentIssues: [] },
+  }
+}
 const pdf = (name = 'cv.pdf') => new File(['%PDF'], name, { type: 'application/pdf' })
 
 function apiError(status: number, code: string, message: string) {
@@ -204,6 +218,50 @@ describe('ilana başvuru', () => {
       '/aday/basvurular',
     )
     expect(screen.queryByText('İlan bulunamadı: 10')).not.toBeInTheDocument()
+  })
+
+  it('ilanSayfasindaCvKontroluRaporuGosterirVeAyniDosyaylaBasvurur', async () => {
+    const user = userEvent.setup()
+    vi.mocked(api.checkCv).mockResolvedValue(testReport())
+    vi.mocked(api.applyToJob).mockResolvedValue(testApplication({ id: 45, status: 'PROCESSING' }))
+    const { router } = renderApp('/aday/ilanlar/10', { user: candidate })
+
+    expect(await screen.findByRole('button', { name: 'Önce CV’mi kontrol et' })).toBeDisabled()
+    const file = pdf('ayse.pdf')
+    await user.upload(screen.getByLabelText('Başvuru için CV seç'), file)
+    await user.click(screen.getByRole('button', { name: 'Önce CV’mi kontrol et' }))
+
+    expect(await screen.findByText(REPORT_VERDICT)).toBeInTheDocument()
+    expect(api.checkCv).toHaveBeenCalledWith({ jobId: 10 }, file)
+    await user.click(screen.getByRole('button', { name: 'Bu CV ile başvur' }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/aday/basvurular/45'))
+    expect(vi.mocked(api.applyToJob).mock.calls[0][0]).toBe(10)
+    expect(vi.mocked(api.applyToJob).mock.calls[0][1]).toBe(file)
+  })
+
+  it('dosyaDegisinceEskiRaporKaybolur', async () => {
+    const user = userEvent.setup()
+    vi.mocked(api.checkCv).mockResolvedValue(testReport())
+    renderApp('/aday/ilanlar/10', { user: candidate })
+
+    await user.upload(await screen.findByLabelText('Başvuru için CV seç'), pdf('bir.pdf'))
+    await user.click(screen.getByRole('button', { name: 'Önce CV’mi kontrol et' }))
+    expect(await screen.findByText(REPORT_VERDICT)).toBeInTheDocument()
+
+    await user.upload(screen.getByLabelText('Başvuru için CV seç'), pdf('iki.pdf'))
+    expect(screen.queryByText(REPORT_VERDICT)).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Bu CV ile başvur' })).not.toBeInTheDocument()
+  })
+
+  it('CV kontrol hatasında backend mesajı gösterilir', async () => {
+    const user = userEvent.setup()
+    vi.mocked(api.checkCv).mockRejectedValue(apiError(422, 'UNPROCESSABLE', 'Bu ilan başvuruya kapalı.'))
+    renderApp('/aday/ilanlar/10', { user: candidate })
+
+    await user.upload(await screen.findByLabelText('Başvuru için CV seç'), pdf())
+    await user.click(screen.getByRole('button', { name: 'Önce CV’mi kontrol et' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Bu ilan başvuruya kapalı.')
   })
 
   it('backend hatası (ör. taranmış PDF) mesajıyla gösterilir', async () => {
@@ -475,41 +533,34 @@ describe('mülakat simülatörü', () => {
   })
 })
 
-describe('hızlı analiz', () => {
-  it('metin ve CV zorunlu; sonuç ve plan gösterilir; saatlik sınır mesajı gösterilir', async () => {
+describe('CV kontrolü sayfası', () => {
+  it('cvKontroluSayfasiIlanMetniyleRaporAlir: metin ve CV zorunlu; rapor ve saatlik sınır mesajı gösterilir', async () => {
     const user = userEvent.setup()
-    vi.mocked(api.quickAnalyze)
-      .mockResolvedValueOnce({
-        candidateName: null,
-        matchScore: 64,
-        scoreRationale: 'React güçlü, test eksik.',
-        matchedSkills: ['React'],
-        strengths: [],
-        missingSkills: ['Jest'],
-        summary: null,
-        careerRoadmap: [
-          { weekNumber: 1, focusTopic: 'Jest', actionableTask: 'Test yaz', expectedOutcome: 'Kapsam' },
-        ],
-        projectVerificationQuestions: null,
-      })
+    vi.mocked(api.checkCv)
+      .mockResolvedValueOnce(testReport())
       .mockRejectedValueOnce(apiError(429, 'RATE_LIMITED', 'Çok fazla istek. 1 saat sonra tekrar deneyin.'))
-    renderApp('/aday/hizli-analiz', { user: candidate })
+    renderApp('/aday/cv-kontrolu', { user: candidate })
 
-    await user.click(await screen.findByRole('button', { name: 'Karşılaştır' }))
+    await user.click(await screen.findByRole('button', { name: 'CV’mi kontrol et' }))
     expect(screen.getByText('İlan metnini yapıştır')).toBeInTheDocument()
     expect(screen.getByText('CV’ni seç')).toBeInTheDocument()
 
     await user.type(screen.getByLabelText('İlan metni'), 'React geliştirici aranıyor')
-    await user.upload(screen.getByLabelText('Analiz için CV seç'), pdf())
-    await user.click(screen.getByRole('button', { name: 'Karşılaştır' }))
+    await user.upload(screen.getByLabelText('Kontrol için CV seç'), pdf())
+    await user.click(screen.getByRole('button', { name: 'CV’mi kontrol et' }))
 
-    expect(await screen.findByText('React güçlü, test eksik.')).toBeInTheDocument()
-    expect(screen.getByText('React')).toHaveClass('marker')
-    expect(screen.getByRole('heading', { name: '1. hafta: Jest' })).toBeInTheDocument()
-    expect(vi.mocked(api.quickAnalyze).mock.calls[0][0]).toBe('React geliştirici aranıyor')
+    expect(await screen.findByText(REPORT_VERDICT)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Bu CV ile başvur' })).not.toBeInTheDocument()
+    expect(vi.mocked(api.checkCv).mock.calls[0][0]).toEqual({ jobText: 'React geliştirici aranıyor' })
 
-    await user.click(screen.getByRole('button', { name: 'Karşılaştır' }))
+    await user.click(screen.getByRole('button', { name: 'CV’mi kontrol et' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('1 saat sonra tekrar deneyin')
+  })
+
+  it('eskiHizliAnalizAdresiCvKontrolunaYonlenir', async () => {
+    const { router } = renderApp('/aday/hizli-analiz', { user: candidate })
+    expect(await screen.findByRole('button', { name: 'CV’mi kontrol et' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/aday/cv-kontrolu')
   })
 })
 

@@ -99,10 +99,10 @@ function Recommendations() {
     return (
       <EmptyState title="Şu an açık ilan yok">
         Yeni ilanlar açıldıkça burada görünür. Bu arada{' '}
-        <Link to="/aday/hizli-analiz" className="font-semibold text-brand-deep underline underline-offset-4">
+        <Link to="/aday/cv-kontrolu" className="font-semibold text-brand-deep underline underline-offset-4">
           başka bir sitedeki ilanı
         </Link>{' '}
-        CV’nle karşılaştırabilirsin.
+        CV’nle karşılaştırıp ATS uyumunu kontrol edebilirsin.
       </EmptyState>
     )
   }
@@ -186,11 +186,11 @@ function Shortcuts() {
       <div className="panel flex flex-col gap-4 bg-gradient-to-br from-ice to-sheet p-6">
         <p className="font-display text-xl font-bold">Başka bir sitedeki ilan mı?</p>
         <p className="text-sm text-ink-soft">
-          İlan metnini yapıştır, CV’nle karşılaştıralım: uyum puanı, eksikler ve 4 haftalık plan. Sonuç
-          kaydedilmez.
+          İlan metnini yapıştır, CV’nle karşılaştıralım: uyum puanı, ATS uyumu ve CV’ni iyileştirme önerileri.
+          Sonuç kaydedilmez.
         </p>
-        <Link to="/aday/hizli-analiz" className={buttonClass('primary', 'self-start')}>
-          Hızlı analiz yap
+        <Link to="/aday/cv-kontrolu" className={buttonClass('primary', 'self-start')}>
+          CV kontrolü yap
         </Link>
       </div>
       <div className="panel flex flex-col gap-4 p-6">

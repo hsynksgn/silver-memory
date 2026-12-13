@@ -6,7 +6,7 @@ const STATUS_STYLE: Record<ApplicationStatus, string> = {
   PROCESSING: 'border-sky/40 bg-ice text-brand-deep',
   ANALYZED: 'border-brand/30 bg-sheet text-brand-deep',
   FAILED: 'border-danger/30 bg-danger-soft text-danger',
-  SHORTLISTED: 'border-success/30 bg-success-soft text-success',
+  SHORTLISTED: 'border-success/30 bg-success-soft text-success-deep',
   REJECTED: 'border-rule bg-paper text-ink-soft',
   WITHDRAWN: 'border-rule bg-paper text-ink-faint',
 }

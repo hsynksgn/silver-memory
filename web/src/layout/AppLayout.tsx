@@ -22,7 +22,7 @@ const NAV_ITEMS: Record<'CANDIDATE' | 'RECRUITER', NavItem[]> = {
     { to: '/aday', label: 'Sana özel', end: true },
     { to: '/aday/ilanlar', label: 'İlanlar' },
     { to: '/aday/basvurular', label: 'Başvurularım' },
-    { to: '/aday/hizli-analiz', label: 'Hızlı analiz' },
+    { to: '/aday/cv-kontrolu', label: 'CV kontrolü' },
     { to: '/aday/ayarlar', label: 'Ayarlar' },
   ],
   RECRUITER: [{ to: '/ik', label: 'İlanlarım' }],

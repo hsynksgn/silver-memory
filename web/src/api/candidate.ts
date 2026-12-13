@@ -8,7 +8,6 @@ import type {
   Job,
   JobSearchFilters,
   Page,
-  QuickAnalysis,
   RecommendedJob,
   SubmitAnswerResult,
   User,
@@ -22,7 +21,7 @@ import type {
 export const CANDIDATE_PAGE_SIZE = 20
 
 /**
- * Yapay zekâya senkron giden istekler (mülakat sorusu/değerlendirmesi, hızlı analiz) genel 30 sn sınırını aşabilir:
+ * Yapay zekâya senkron giden istekler (mülakat sorusu/değerlendirmesi, CV kontrolü) genel 30 sn sınırını aşabilir:
  * backend Gemini okuma zaman aşımı 60 sn, üstüne yeniden deneme. Kullanıcı bekleme göstergesini görür.
  */
 const AI_TIMEOUT_MS = 150_000
@@ -126,19 +125,6 @@ export async function submitAnswer(
 /** Tamamlanmış raporu İK ile paylaşır veya paylaşımı kaldırır. */
 export async function shareInterview(sessionId: number, shared: boolean): Promise<InterviewSession> {
   const { data } = await api.patch<InterviewSession>(`/interviews/${sessionId}/share`, { shared })
-  return data
-}
-
-// --- Hızlı analiz ----------------------------------------------------------
-
-/** Dış ilan metni + PDF CV; senkron yanıt. Saatte 10 istek sınırı vardır (429). */
-export async function quickAnalyze(jobText: string, file: File): Promise<QuickAnalysis> {
-  const form = new FormData()
-  form.append('jobText', jobText)
-  form.append('file', file)
-  const { data } = await api.post<QuickAnalysis>('/applications/quick-analyze', form, {
-    timeout: AI_TIMEOUT_MS,
-  })
   return data
 }
 

@@ -154,7 +154,7 @@ type AlertTone = 'danger' | 'info' | 'success'
 const alertStyles: Record<AlertTone, string> = {
   danger: 'border-danger/30 bg-danger-soft text-danger',
   info: 'border-brand/20 bg-ice text-brand-deep',
-  success: 'border-success/30 bg-success-soft text-success',
+  success: 'border-success/30 bg-success-soft text-success-deep',
 }
 
 /** Sayfa düzeyinde mesaj. Hata mesajları ekran okuyucuya hemen okunur (role="alert"). */

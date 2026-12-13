@@ -1,8 +1,8 @@
 import type { RoadmapWeek } from '../api/types'
 
 /**
- * Yapay zekâ analizinin ortak parçaları: hem İK başvuru detayında hem aday ekranlarında (başvuru sonucu, hızlı
- * analiz) aynı görünüm kullanılır. Sarı fosforlu vurgu (`marker`) yalnızca CV'de bulunan (eşleşen) yetkinlikler içindir.
+ * Yapay zekâ analizinin ortak parçaları: hem İK başvuru detayında hem aday ekranlarında (başvuru sonucu, CV
+ * kontrolü) aynı görünüm kullanılır. Sarı fosforlu vurgu (`marker`) yalnızca CV'de bulunan (eşleşen) yetkinlikler içindir.
  */
 
 export function SkillList({
