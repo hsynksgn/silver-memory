@@ -11,6 +11,9 @@ import '../support/fakes.dart';
 /// Dar ekran (320 px, küçük Android telefon) ve büyük yazı ayarı (%130) için taşma testi. Flutter testlerinin
 /// varsayılan yazı tipi her harfi kare çizer ve genişliği abartır; gerçek ölçü için gömülü yazı tipleri yüklenir.
 /// Taşma (RenderFlex overflow) testi başarısız sayar.
+/// Bant başlığında ve eyebrow'da taşma denetimi için uzun ilan başlığı.
+const _longTitle = 'Kıdemli Veri Mühendisi (Dağıtık Sistemler ve Gerçek Zamanlı Veri Hatları)';
+
 void main() {
   setUpAll(() async {
     const families = {
@@ -56,8 +59,8 @@ void main() {
         ..on('GET /applications/my', FakeReply(200, pageJson([applicationJson()])))
         ..on('GET /applications/10', FakeReply(200, detailJson()))
         ..on('GET /interviews', const FakeReply(200, []))
-        ..on('GET /jobs', FakeReply(200, pageJson([jobJson(), jobJson(id: 2, title: 'Veri Mühendisi')])))
-        ..on('GET /jobs/2', FakeReply(200, jobJson(id: 2, title: 'Veri Mühendisi')))
+        ..on('GET /jobs', FakeReply(200, pageJson([jobJson(), jobJson(id: 2, title: _longTitle)])))
+        ..on('GET /jobs/2', FakeReply(200, jobJson(id: 2, title: _longTitle)))
         ..on('POST /applications/cv-check', FakeReply(200, cvCheckJson(long: true)));
       final app = TestApp(handler: routes.handle);
       await app.pump(tester);
@@ -71,8 +74,11 @@ void main() {
 
       // Başvurulmamış ilan ve CV kontrolü raporu (uzun şart ve öneri metinleriyle)
       await tap(tester, find.descendant(of: find.byType(NavigationBar), matching: find.text('İlanlar')));
-      await tap(tester, find.text('Veri Mühendisi'));
-      app.nextPdf = const PdfFile(name: 'ozgecmis.pdf', bytes: [37, 80, 68, 70]);
+      await tap(tester, find.text(_longTitle));
+      app.nextPdf = const PdfFile(
+        name: 'ayse-kara-ozgecmis-2026-aralik-son-surum-guncel.pdf',
+        bytes: [37, 80, 68, 70],
+      );
       final check = find.widgetWithText(OutlinedButton, 'Önce CV’mi kontrol et');
       await tester.ensureVisible(check);
       await tester.pumpAndSettle();
@@ -81,8 +87,22 @@ void main() {
       for (var i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-      expect(find.text('Yapılacaklar'), findsOneWidget);
+      // Her bölüm adım adım görünür alana getirilir: hepsi 320 px'te çizilip ölçülür
+      for (final section in [
+        'Genel tablo',
+        'İlanın şartları',
+        'ATS uygunluğu',
+        'Biçim kontrolleri',
+        'İçerik sorunları',
+        'Yapılacaklar',
+        'Mülakatta sorulabilecekler',
+      ]) {
+        await tester.scrollUntilVisible(find.text(section), 200, scrollable: find.byType(Scrollable).first);
+        await tester.pumpAndSettle();
+        expect(find.text(section), findsOneWidget);
+      }
       await scrollToEnd(tester);
+      expect(find.widgetWithText(FilledButton, 'Bu CV ile başvur'), findsOneWidget);
       await app.dispose(tester);
     });
 

@@ -162,62 +162,64 @@ Map<String, dynamic> statsJson({double? average = 71.6}) => {
   'scoreDistribution': {'0-24': 0, '25-49': 1, '50-74': 1, '75-100': 2},
 };
 
-/// CV kontrolü raporu (backend: `CvCheckReport`). [long]: dar ekran testi için uzun Türkçe şart ve öneri metinleri.
+/// CV kontrolü raporu (backend: `CvCheckReport`). [long]: dar ekran testi için her metin alanı uzun Türkçe metinle
+/// uzatılır; anahtar kelimelerden biri boşluksuz uzun bir sözcüktür (satır kırılamaz).
 Map<String, dynamic> cvCheckJson({bool long = false}) {
-  final longText = long
+  final more = long
       ? ' — mikroservis mimarisinde dağıtık işlem yönetimi, gözlemlenebilirlik ve sürekli entegrasyon '
             'süreçlerinde uçtan uca sorumluluk almış olmak'
       : '';
+  String text(String value) => '$value$more';
   return {
-    'verdict': 'Başvurmaya değer; iki eksiği kapatırsan güçlü bir aday olursun.',
-    'summary': 'Java ve Spring deneyimin ilanla örtüşüyor, veritabanı tarafı zayıf.',
+    'verdict': text('Başvurmaya değer; iki eksiği kapatırsan güçlü bir aday olursun.'),
+    'summary': text('Java ve Spring deneyimin ilanla örtüşüyor, veritabanı tarafı zayıf.'),
     'matchScore': 72,
     'scoreBreakdown': [
-      {'category': 'TECHNICAL_SKILLS', 'score': 80, 'comment': 'Java ve Spring Boot güçlü.'},
-      {'category': 'EXPERIENCE', 'score': 65, 'comment': 'İki yıllık deneyim şartı sınırda.'},
-      {'category': 'EDUCATION', 'score': 90, 'comment': 'Bilgisayar mühendisliği.'},
-      {'category': 'PROJECTS', 'score': 55, 'comment': 'Projelerde ölçülebilir sonuç yok.'},
+      {'category': 'TECHNICAL_SKILLS', 'score': 80, 'comment': text('Java ve Spring Boot güçlü.')},
+      {'category': 'EXPERIENCE', 'score': 65, 'comment': text('İki yıllık deneyim şartı sınırda.')},
+      {'category': 'EDUCATION', 'score': 90, 'comment': text('Bilgisayar mühendisliği.')},
+      {'category': 'PROJECTS', 'score': 55, 'comment': text('Projelerde ölçülebilir sonuç yok.')},
     ],
     'requirements': [
       {
-        'requirement': 'Spring Boot ile REST servisi geliştirme$longText',
+        'requirement': text('Spring Boot ile REST servisi geliştirme'),
         'importance': 'REQUIRED',
         'status': 'MET',
-        'evidence': 'Spring Boot ile kütüphane API’si geliştirdim.',
-        'note': '',
+        'evidence': text('Spring Boot ile kütüphane API’si geliştirdim.'),
+        'note': long ? text('Deneyim süresi belirtilmemiş.') : '',
       },
       {
-        'requirement': 'PostgreSQL deneyimi',
+        'requirement': text('PostgreSQL deneyimi'),
         'importance': 'REQUIRED',
         'status': 'MISSING',
         'evidence': '',
         'note': '',
       },
       {
-        'requirement': 'Docker bilgisi',
+        'requirement': text('Docker bilgisi'),
         'importance': 'PREFERRED',
         'status': 'PARTIAL',
         'evidence': '',
-        'note': 'Yalnızca bir projede adı geçiyor.',
+        'note': text('Yalnızca bir projede adı geçiyor.'),
       },
     ],
     'improvements': [
       {
         'priority': 'LOW',
-        'title': 'Özet bölümü ekle',
-        'detail': 'İşe alımcı ilk birkaç satıra bakar.',
+        'title': text('Özet bölümü ekle'),
+        'detail': text('İşe alımcı ilk birkaç satıra bakar.'),
         'before': '',
-        'after': 'Spring Boot ile REST servisleri geliştiren backend geliştiricisi.',
+        'after': text('Spring Boot ile REST servisleri geliştiren backend geliştiricisi.'),
       },
       {
         'priority': 'HIGH',
-        'title': 'Proje sonuçlarını sayıyla yaz$longText',
-        'detail': 'Ölçülebilir sonuç güven verir.',
-        'before': 'Kütüphane API’si geliştirdim.',
-        'after': 'Kütüphane API’sini geliştirdim; yanıt süresini [%X] kısalttım.$longText',
+        'title': text('Proje sonuçlarını sayıyla yaz'),
+        'detail': text('Ölçülebilir sonuç güven verir.'),
+        'before': text('Kütüphane API’si geliştirdim.'),
+        'after': text('Kütüphane API’sini geliştirdim; yanıt süresini [%X] kısalttım.'),
       },
     ],
-    'interviewQuestions': ['Kütüphane API’sinde işlem yönetimini nasıl yaptın?'],
+    'interviewQuestions': [text('Kütüphane API’sinde işlem yönetimini nasıl yaptın?')],
     'ats': {
       'score': 64,
       'keywordCoverage': 60,
@@ -225,18 +227,27 @@ Map<String, dynamic> cvCheckJson({bool long = false}) {
         {'term': 'Spring Boot', 'importance': 'REQUIRED', 'found': true},
         {'term': 'PostgreSQL', 'importance': 'REQUIRED', 'found': false},
         {'term': 'Docker', 'importance': 'PREFERRED', 'found': true},
+        if (long) ...[
+          {'term': 'MikroservisGözlemlenebilirlikAltyapısıYönetimi', 'importance': 'REQUIRED', 'found': true},
+          {'term': 'SürekliEntegrasyonVeDağıtımHatları', 'importance': 'REQUIRED', 'found': false},
+        ],
       ],
       'checks': [
-        {'key': 'TEXT_LAYER', 'label': 'Metin okunabiliyor', 'passed': true, 'detail': 'PDF metin içeriyor.'},
+        {
+          'key': 'TEXT_LAYER',
+          'label': text('Metin okunabiliyor'),
+          'passed': true,
+          'detail': text('PDF metin içeriyor.'),
+        },
         {
           'key': 'CONTACT',
           'label': 'İletişim bilgisi',
           'passed': false,
-          'detail': 'CV’de e-posta adresi bulunamadı.$longText',
+          'detail': text('CV’de e-posta adresi bulunamadı.'),
         },
       ],
       'contentIssues': [
-        {'issue': 'Tarih biçimleri tutarsız', 'suggestion': 'Hepsini AA/YYYY yaz.'},
+        {'issue': text('Tarih biçimleri tutarsız'), 'suggestion': text('Hepsini AA/YYYY yaz.')},
       ],
     },
   };

@@ -109,6 +109,25 @@ void main() {
     expect(ImprovementPriority.fromJson('MEDIUM').label, 'Orta');
   });
 
+  test('CV kontrolü raporunda eksik listeler ve eksik ats boş sayılır', () {
+    final report = CvCheckReport.fromJson({
+      'verdict': 'Değerlendirme',
+      'matchScore': 40,
+      'scoreBreakdown': null,
+      'requirements': [],
+    });
+
+    expect(report.summary, isEmpty);
+    expect(report.scoreBreakdown, isEmpty);
+    expect(report.requirements, isEmpty);
+    expect(report.improvements, isEmpty);
+    expect(report.interviewQuestions, isEmpty);
+    expect(report.ats.score, 0);
+    expect(report.ats.keywords, isEmpty);
+    expect(report.ats.checks, isEmpty);
+    expect(report.ats.contentIssues, isEmpty);
+  });
+
   test('yol haritası ilerlemesi kullanıcıya ve başvuruya özeldir', () async {
     final store = RoadmapProgressStore(MemoryKeyValueStore());
     await store.write(1, 10, {3, 1});
