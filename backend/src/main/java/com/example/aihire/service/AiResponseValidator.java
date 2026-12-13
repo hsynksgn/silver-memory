@@ -115,8 +115,9 @@ public class AiResponseValidator {
             require(i != null && i.priority() != null, "improvements içinde eksik eleman var.");
             requireText(i.title(), "improvements.title");
             requireText(i.detail(), "improvements.detail");
-            // before/after boş olabilir (alıntı yoksa); null ise yine de geçersiz sayılır.
-            require(i.before() != null && i.after() != null, "improvements.before/after eksik.");
+            // before boş olabilir (uygun alıntı yoksa) ama null olamaz; after gösterilecek öneridir, boş olamaz.
+            require(i.before() != null, "improvements.before eksik.");
+            requireText(i.after(), "improvements.after");
         }
 
         requireList(result.interviewQuestions(), "interviewQuestions", 3, 3);

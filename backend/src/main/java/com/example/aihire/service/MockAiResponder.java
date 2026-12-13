@@ -166,9 +166,11 @@ public class MockAiResponder {
                         : before + " Sonuç: [%X] iyileşme."));
         String gap = missing.isEmpty() ? "ilandaki ana yetkinlik" : missing.getFirst();
         improvements.add(new CvCheckAiResult.Improvement(ImprovementPriority.MEDIUM, gap + " için kanıt ekleyin",
-                gap + " deneyiminiz varsa bir proje veya iş deneyimi satırında açıkça yazın.", "", ""));
+                gap + " deneyiminiz varsa bir proje veya iş deneyimi satırında açıkça yazın.", "",
+                "[Proje veya iş adı]: " + gap + " ile [yaptığın iş]; sonuç: [%X] iyileşme."));
         improvements.add(new CvCheckAiResult.Improvement(ImprovementPriority.LOW, "Özet bölümünü ilana uyarlayın",
-                "CV'nin başına ilandaki pozisyona odaklı iki cümlelik bir özet koyun.", "", ""));
+                "CV'nin başına ilandaki pozisyona odaklı iki cümlelik bir özet koyun.", "",
+                "[Unvanın]; [deneyim süren] boyunca [ana yetkinliklerin] ile çalıştım. [En önemli sonucun]."));
 
         return new CvCheckAiResult(
                 score >= 70 ? "CV ilanla büyük ölçüde uyumlu." : "CV ilanla kısmen uyumlu, geliştirilebilir.",

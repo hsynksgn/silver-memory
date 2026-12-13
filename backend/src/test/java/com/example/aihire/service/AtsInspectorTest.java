@@ -7,6 +7,8 @@ import com.example.aihire.enums.RequirementImportance;
 import com.example.aihire.support.TestPdfs;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.List;
 
@@ -61,6 +63,33 @@ class AtsInspectorTest {
 
         assertThat(c.passed()).isFalse();
         assertThat(c.detail()).contains("Deneyim").contains("Yetenek");
+    }
+
+    @ParameterizedTest(name = "{0} → {1} bulunur")
+    @CsvSource({
+            "EGITIM, Eğitim",
+            "Egitim Bilgileri, Eğitim",
+            "Mesleki Deneyim, Deneyim",
+            "Profesyonel Deneyim, Deneyim",
+            "Professional Experience, Deneyim",
+            "İş Tecrübesi, Deneyim",
+            "Teknik Yetenekler, Yetenek",
+            "Key Skills, Yetenek"})
+    @DisplayName("Nitelikli, ASCII yazılmış ve büyük harfli başlıklar tanınır")
+    void nitelikliVeAsciiBasliklarTaninir(String heading, String category) {
+        AtsCheck c = check(inspector.inspect(pdf(1, "Ad Soyad\n" + heading + "\nAyrıntı")), "SECTION_HEADINGS");
+
+        assertThat(c.detail()).startsWith("Eksik başlık").doesNotContain(category);
+    }
+
+    @Test
+    @DisplayName("İçinde \"deneyim\" geçen uzun cümle başlık sayılmaz")
+    void deneyimGecenUzunCumleBaslikSayilmaz() {
+        String cv = "Yazılım alanında beş yıllık deneyimim var ve ekip çalışmasına yatkınım.\nEğitim\nYetenekler";
+        AtsCheck c = check(inspector.inspect(pdf(1, cv)), "SECTION_HEADINGS");
+
+        assertThat(c.passed()).isFalse();
+        assertThat(c.detail()).isEqualTo("Eksik başlık: Deneyim.");
     }
 
     @Test
@@ -127,6 +156,19 @@ class AtsInspectorTest {
                 new JobKeyword("PostgreSQL", RequirementImportance.PREFERRED)));
 
         assertThat(m).extracting(KeywordMatch::found).containsExactly(true, false, false, true);
+    }
+
+    @Test
+    @DisplayName("Anahtar kelime Türkçe karakterden bağımsız aranır, kelime sınırı korunur")
+    void anahtarKelimeTurkceKarakterdenBagimsizAranir() {
+        String cv = "Yazilim Testi ve gomulu sistemler; İLETISIM becerisi, JavaScript, CI/CD";
+        List<KeywordMatch> m = inspector.matchKeywords(cv, List.of(
+                new JobKeyword("Yazılım Testi", RequirementImportance.REQUIRED),
+                new JobKeyword("Gömülü Sistemler", RequirementImportance.REQUIRED),
+                new JobKeyword("iletişim", RequirementImportance.PREFERRED),
+                new JobKeyword("Java", RequirementImportance.PREFERRED)));
+
+        assertThat(m).extracting(KeywordMatch::found).containsExactly(true, true, true, false);
     }
 
     @Test

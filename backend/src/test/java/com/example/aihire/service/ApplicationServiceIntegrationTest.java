@@ -286,6 +286,29 @@ class ApplicationServiceIntegrationTest extends AbstractServiceIntegrationTest {
         assertThat(report.improvements().get(1).before()).isEqualTo("Deneyim:   4 YIL Java  ve Spring Boot");
     }
 
+    @Test
+    @DisplayName("CV kontrolü: modelin CV'de geçmeyen şart kanıtı (evidence) boşaltılır, gerçek alıntı korunur")
+    void cvKontroluCvdeOlmayanKanitiBosaltir() {
+        var ai = new com.example.aihire.dto.response.CvCheckAiResult("Orta", "Özet", 60,
+                List.of(),
+                List.of(new com.example.aihire.dto.response.CvCheckAiResult.RequirementCheck("Kubernetes",
+                                com.example.aihire.enums.RequirementImportance.REQUIRED,
+                                com.example.aihire.enums.RequirementStatus.MET,
+                                "Kubernetes ile 3 yıl üretim ortamı yönettim", "Not"),
+                        new com.example.aihire.dto.response.CvCheckAiResult.RequirementCheck("Java",
+                                com.example.aihire.enums.RequirementImportance.REQUIRED,
+                                com.example.aihire.enums.RequirementStatus.MET,
+                                "Deneyim:   4 YIL Java  ve Spring Boot", "")),
+                List.of(), List.of(), List.of(), List.of());
+        org.mockito.Mockito.doReturn(ai).when(geminiService).cvCheck(any(), any());
+
+        var report = service.cvCheck(principal(candidate), job.getId(), null, sampleCv());
+
+        assertThat(report.requirements().get(0).evidence()).isEmpty();
+        assertThat(report.requirements().get(0).note()).isEqualTo("Not");
+        assertThat(report.requirements().get(1).evidence()).isEqualTo("Deneyim:   4 YIL Java  ve Spring Boot");
+    }
+
     private MockMultipartFile sampleCv() {
         return new MockMultipartFile("file", "cv.pdf", "application/pdf", TestPdfs.pdf(1, TestPdfs.SAMPLE_CV));
     }

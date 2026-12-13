@@ -47,6 +47,8 @@ class MockAiResponderTest {
                 .singleElement().extracting(CvCheckAiResult.RequirementCheck::status).isEqualTo(RequirementStatus.MISSING);
         assertThat(result.improvements()).allSatisfy(i ->
                 assertThat(i.before().isEmpty() || TestPdfs.SAMPLE_CV.contains(i.before())).isTrue());
+        // Her önerinin gösterilecek bir "after" metni vardır (boş "Öneri:" kutusu olmaz)
+        assertThat(result.improvements()).allSatisfy(i -> assertThat(i.after()).isNotBlank());
         assertThat(mock.cvCheck(TestPdfs.SAMPLE_CV, AiTestData.javaJob())).isEqualTo(result);
     }
 
@@ -56,6 +58,7 @@ class MockAiResponderTest {
         CvCheckAiResult result = mock.cvCheck("Kısa CV", JobContext.fromText("Takım çalışmasına yatkın biri aranıyor."));
 
         assertThatCode(() -> validator.validateCvCheck(result)).doesNotThrowAnyException();
+        assertThat(result.improvements()).allSatisfy(i -> assertThat(i.after()).isNotBlank());
     }
 
     @Test

@@ -152,6 +152,23 @@ class AiResponseValidatorTest {
     }
 
     @Test
+    @DisplayName("Önerinin after metni boş olamaz; before boş olabilir")
+    void cvKontroluOneriAfterBosOlamaz() {
+        CvCheckAiResult ok = validCvCheck();
+        for (String after : new String[]{"", "  "}) {
+            List<Improvement> blank = new ArrayList<>(ok.improvements());
+            blank.set(0, new Improvement(ImprovementPriority.HIGH, "Başlık", "Ayrıntı", "Eski metin", after));
+            assertCvInvalid(with(ok, ok.matchScore(), ok.scoreBreakdown(), ok.requirements(), ok.keywords(),
+                    ok.contentIssues(), blank, ok.interviewQuestions()));
+        }
+        List<Improvement> noBefore = new ArrayList<>(ok.improvements());
+        noBefore.set(0, new Improvement(ImprovementPriority.HIGH, "Başlık", "Ayrıntı", "", "Yeni metin"));
+        CvCheckAiResult r = with(ok, ok.matchScore(), ok.scoreBreakdown(), ok.requirements(), ok.keywords(),
+                ok.contentIssues(), noBefore, ok.interviewQuestions());
+        assertThatCode(() -> validator.validateCvCheck(r)).doesNotThrowAnyException();
+    }
+
+    @Test
     @DisplayName("İçerik sorunu en fazla 6 olabilir")
     void cvKontroluIcerikSorunuEnFazla6() {
         CvCheckAiResult ok = validCvCheck();

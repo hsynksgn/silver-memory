@@ -14,6 +14,7 @@ import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -41,6 +42,7 @@ public class AtsInspector {
     // Genel uluslararası biçim: "+" ile başlar, ülke kodu ve en az iki rakam grubu (toplam >= 10 rakam ayrıca denetlenir).
     private static final Pattern PHONE_INTL = Pattern.compile("(?<!\\d)\\+\\d{1,3}(?:[ \\-.]?\\(?\\d{2,}\\)?){2,}");
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
+    private static final Pattern COMBINING_MARKS = Pattern.compile("\\p{M}+");
 
     /**
      * Seçilen PDF için altı biçim kontrolünü çalıştırır.
@@ -64,7 +66,8 @@ public class AtsInspector {
     }
 
     /**
-     * Anahtar kelimeleri CV metninde birebir arar (büyük/küçük harf ve Türkçe İ/ı duyarsız, kelime sınırlı).
+     * Anahtar kelimeleri CV metninde birebir arar (büyük/küçük harf ve Türkçe karakter duyarsız, kelime sınırlı):
+     * "Yazılım Testi" ile "Yazilim Testi" eşleşir, "Java" ise "JavaScript" içinde bulunmaz.
      *
      * @param cvText   CV metni
      * @param keywords ilan anahtar kelimeleri
@@ -129,10 +132,10 @@ public class AtsInspector {
             if (t.isEmpty() || t.length() > MAX_HEADING_LENGTH) {
                 continue;
             }
-            String f = AiResponseValidator.foldCase(t);
-            exp |= startsWithAny(f, EXPERIENCE);
-            edu |= startsWithAny(f, EDUCATION);
-            skills |= startsWithAny(f, SKILLS);
+            String f = normalize(t);
+            exp |= containsHeadingWord(f, EXPERIENCE);
+            edu |= containsHeadingWord(f, EDUCATION);
+            skills |= containsHeadingWord(f, SKILLS);
         }
         List<String> missing = new ArrayList<>();
         if (!exp) {
@@ -149,9 +152,14 @@ public class AtsInspector {
         return new CvCheckReport.AtsCheck("SECTION_HEADINGS", "Standart bölüm başlıkları", missing.isEmpty(), detail);
     }
 
-    private static boolean startsWithAny(String folded, List<String> synonyms) {
+    /**
+     * Kısa satırda eş anlamlılardan biri bir kelimenin başında geçiyor mu? Sol kelime sınırı zorunlu, sağda ek
+     * serbesttir: "Mesleki Deneyim", "İş Tecrübesi" (tecrübe+si), "Teknik Yetenekler" başlık sayılır.
+     */
+    private static boolean containsHeadingWord(String folded, List<String> synonyms) {
         for (String s : synonyms) {
-            if (folded.startsWith(AiResponseValidator.foldCase(s))) {
+            Pattern p = Pattern.compile("(?<![\\p{L}\\p{N}])" + Pattern.quote(normalize(s)));
+            if (p.matcher(folded).find()) {
                 return true;
             }
         }
@@ -223,7 +231,14 @@ public class AtsInspector {
         return new CvCheckReport.AtsCheck("SPECIAL_CHARS", "Özel karakter ve ikon", !found, detail);
     }
 
+    /**
+     * Büyük/küçük harf ve aksan duyarsız katlama: NFD ile ayrıştırılıp birleşen işaretler silinir (ş→s, ğ→g, ç→c,
+     * ö→o, ü→u, İ→i), noktasız "ı" da "i" sayılır; boşluklar teke indirilir. Böylece ASCII yazılmış "Egitim" ile
+     * "Eğitim" aynı olur.
+     */
     private static String normalize(String s) {
-        return WHITESPACE.matcher(AiResponseValidator.foldCase(s)).replaceAll(" ");
+        String decomposed = Normalizer.normalize(AiResponseValidator.foldCase(s), Normalizer.Form.NFD);
+        String stripped = COMBINING_MARKS.matcher(decomposed).replaceAll("").replace('ı', 'i');
+        return WHITESPACE.matcher(stripped).replaceAll(" ");
     }
 }

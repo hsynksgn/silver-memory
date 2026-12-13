@@ -187,6 +187,14 @@ public class ApplicationService {
                         ? i
                         : new CvCheckAiResult.Improvement(i.priority(), i.title(), i.detail(), "", i.after()))
                 .toList();
+        // Aynı denetim şart kanıtına da uygulanır (doğrulamadan sonra): CV'de geçmeyen kanıt boşaltılır, istemciler
+        // kanıt yerine notu ya da "CV'de karşılığı yok." yazar
+        List<CvCheckAiResult.RequirementCheck> requirements = ai.requirements().stream()
+                .map(r -> r.evidence() == null || r.evidence().isBlank()
+                        || foldedCv.contains(normalizeForQuote(r.evidence()))
+                        ? r
+                        : new CvCheckAiResult.RequirementCheck(r.requirement(), r.importance(), r.status(), "", r.note()))
+                .toList();
 
         // ATS CV'yi ham haliyle görür: anahtar kelimeler maskesiz metinde aranır
         List<CvCheckReport.AtsCheck> checks = atsInspector.inspect(pdf);
@@ -194,7 +202,7 @@ public class ApplicationService {
         int coverage = AtsInspector.keywordCoverage(keywords);
         CvCheckReport.Ats ats = new CvCheckReport.Ats(AtsInspector.atsScore(coverage, checks), coverage, keywords,
                 checks, ai.contentIssues());
-        return new CvCheckReport(ai.verdict(), ai.summary(), ai.matchScore(), ai.scoreBreakdown(), ai.requirements(),
+        return new CvCheckReport(ai.verdict(), ai.summary(), ai.matchScore(), ai.scoreBreakdown(), requirements,
                 improvements, ai.interviewQuestions(), ats);
     }
 
