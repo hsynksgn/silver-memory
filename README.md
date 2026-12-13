@@ -11,8 +11,8 @@ Spring Boot 4.1 (Java 21) + PostgreSQL 16/pgvector + Google Gemini · React (web
 | 2 | DTO, validation, hata yönetimi, durum makinesi | ✅ Tamamlandı |
 | 3 | Güvenlik (JWT, sahiplik, rate limit) ve sistem yapılandırması | ✅ Tamamlandı |
 | 4 | AI motoru, adaptif mülakat, SSE, KVKK, REST API | ✅ Tamamlandı (4a: PDF, PII maskeleme, Gemini, embedding; 4b: async analiz, toplu yükleme, SSE, temel servisler; 4c: adaptif mülakat, KVKK veri hakları; 4d: REST controller'lar, SSE uçları, demo veri) |
-| 5 | React web uygulaması | ✅ Tamamlandı (5a ✅: altyapı, giriş/kayıt, oturum, canlı bildirim; 5b ✅: İK paneli (ilanlar, toplu CV yükleme ve canlı ilerleme, karşılaştırma matrisi, yetenek havuzu, başvuru detayı); 5c ✅: aday paneli (sana özel ilanlar, başvuru, başvurularım, 4 haftalık yol haritası, canlı mülakat simülatörü, hızlı analiz, ayarlar/verilerim); mavi-beyaz yeniden tasarım ✅ (sayfa bantları, puan halkaları, grafikler); 5d ✅: web Docker imajı + Nginx (/api proxy, SSE, güvenlik header'ları), Swagger üretimde kapalı, proxy arkasında gerçek istemci IP'si, uçtan uca duman testi) |
-| 6 | Flutter mobil uygulaması | ✅ Tamamlandı (6a ✅: proje, mavi-beyaz tema, dio + JWT, güvenli oturum deposu, giriş/kayıt + rıza, SSE istemcisi; 6b ✅: aday ekranları — öneriler, ilan arama, PDF ile başvuru, başvurularım, analiz ve 4 haftalık yol haritası kartları, geri çekme, mülakat ve rapor paylaşımı, profil CV'si; 6c ✅: İK ekranları — ilanlar, istatistikler ve puan dağılımı, puana göre adaylar, mülakata çağırma/reddetme, paylaşılan mülakat raporları, ilanı kapatma) |
+| 5 | React web uygulaması | ✅ Tamamlandı (5a ✅: altyapı, giriş/kayıt, oturum, canlı bildirim; 5b ✅: İK paneli (ilanlar, toplu CV yükleme ve canlı ilerleme, karşılaştırma matrisi, yetenek havuzu, başvuru detayı); 5c ✅: aday paneli (sana özel ilanlar, başvuru, başvurularım, 4 haftalık yol haritası, canlı mülakat simülatörü, CV kontrolü + ATS raporu (ilan sayfasından ve `/aday/cv-kontrolu`), ayarlar/verilerim); mavi-beyaz yeniden tasarım ✅ (sayfa bantları, puan halkaları, grafikler); 5d ✅: web Docker imajı + Nginx (/api proxy, SSE, güvenlik header'ları), Swagger üretimde kapalı, proxy arkasında gerçek istemci IP'si, uçtan uca duman testi) |
+| 6 | Flutter mobil uygulaması | ✅ Tamamlandı (6a ✅: proje, mavi-beyaz tema, dio + JWT, güvenli oturum deposu, giriş/kayıt + rıza, SSE istemcisi; 6b ✅: aday ekranları — öneriler, ilan arama, PDF ile başvuru, başvurularım, analiz ve 4 haftalık yol haritası kartları, geri çekme, mülakat ve rapor paylaşımı, profil CV'si, ilan ekranından "Önce CV'mi kontrol et" ile CV kontrolü raporu; 6c ✅: İK ekranları — ilanlar, istatistikler ve puan dağılımı, puana göre adaylar, mülakata çağırma/reddetme, paylaşılan mülakat raporları, ilanı kapatma) |
 
 ## Klasör yapısı
 
@@ -189,6 +189,8 @@ flutter run -d web-server --web-port 5180 --dart-define=API_BASE_URL=http://loca
 - Aday ekranları alt gezinme çubuğuyla açılır: **Öneriler** (profil CV'sine göre), **İlanlar** (arama, PDF ile
   başvuru), **Başvurularım** (analiz, yol haritası, mülakat, geri çekme) ve **Profil** (profil CV'si, yetenek havuzu).
   Yol haritasında tamamlanan haftalar yalnızca cihazda saklanır (backend'de karşılığı yok).
+- **CV kontrolü:** ilan ekranında PDF seçilip "Önce CV'mi kontrol et" ile uyum + ATS raporu açılır; rapordan aynı
+  dosyayla başvurulabilir. Ayrıntı: aşağıdaki "CV kontrolü ve ATS raporu" bölümü.
 - İK ekranları: **İlanların** listesi → ilan ekranı (istatistikler, puan dağılımı, puana göre aday listesi ve durum
   süzgeci, ilanı kapatma/yeniden yayına alma) → aday ekranı (analiz, proje doğrulama soruları, adayın paylaştığı
   mülakat raporları, mülakata çağır/reddet). İlan oluşturma ve toplu CV yükleme web panelindedir.
@@ -232,7 +234,7 @@ TEST_DB_URL=jdbc:postgresql://localhost:5432/ai_hire_test \
 TEST_DB_USERNAME=postgres TEST_DB_PASSWORD=postgres ./mvnw test
 ```
 
-Son ölçüm (2026-12-13): **273 backend testi**, hepsi geçiyor (Docker açıkken 0 atlanan; `app.data-retention` ayarı ve testleri kaldırıldıktan sonra).
+Son ölçüm (2026-12-14): **306 backend testi**, hepsi geçiyor (`.\mvnw.cmd verify`, Docker açıkken 0 atlanan).
 
 Test kapsamı (JaCoCo): `.\mvnw.cmd verify` testleri çalıştırır, `backend/target/site/jacoco/index.html` raporunu
 üretir ve servis katmanının satır kapsamı %70'in altındaysa başarısız olur (spesifikasyon Bölüm 11). Şu an servis
@@ -247,7 +249,7 @@ npm run lint      # ESLint
 npm run build     # TypeScript kontrolü + üretim derlemesi
 ```
 
-"Canlı azur" tasarımı ve hata ekranı sonrasında: **111 web testi** (14 dosya), hepsi geçiyor.
+Son ölçüm (2026-12-14): **122 web testi**, hepsi geçiyor.
 
 Mobil testler (birim + widget; ağ ve SSE sahte, backend gerekmez):
 
@@ -264,7 +266,24 @@ eşiği dahil; `REQUIRE_DB_TESTS=true` ile veritabanı testleri atlanamaz), web 
 mobil (`dart format`, `flutter analyze`, `flutter test`). AI çağrıları testlerde sahte olduğu için gizli anahtar
 gerekmez. Kapsam raporu çalıştırmanın "Artifacts" bölümünden indirilebilir.
 
-"Canlı azur" tasarımı ve dar ekran testi sonrasında: **68 mobil test** (10 dosya), hepsi geçiyor. Dar ekran testi (`test/features/narrow_screen_test.dart`) 320 px genişlik ve %130 yazı boyutunda gerçek yazı tipleriyle taşma arar.
+Son ölçüm (2026-12-14): **71 mobil test**, hepsi geçiyor. Dar ekran testi (`test/features/narrow_screen_test.dart`) 320 px genişlik ve %130 yazı boyutunda gerçek yazı tipleriyle taşma arar.
+
+## CV kontrolü ve ATS raporu
+
+Aday, başvurmadan önce PDF CV'sini bir ilana göre kontrol ettirir; uyum puanı, şart şart karşılaştırma, ATS
+uygunluğu, öncelikli yapılacaklar ve 3 mülakat hazırlık sorusu içeren rapor alır. Rapordan aynı dosyayla başvurulabilir.
+
+- **Uç:** `POST /api/applications/cv-check` (aday rolü; `multipart`: `cv` PDF + `jobId` **ya da** `jobText`, ikisi
+  birden ya da hiçbiri → 400). Eski `quick-analyze` ucunun yerini alır. Kapalı ilan → 422.
+- **Nerede:** web'de ilan sayfasındaki "Önce CV'mi kontrol et" ve "CV kontrolü" sayfası (`/aday/cv-kontrolu`, ilan
+  metni yapıştırılarak; eski `/aday/hizli-analiz` adresi buraya yönlendirilir); mobilde ilan ekranı (`CvCheckScreen`).
+- **Saklanmaz:** sonuç veritabanına yazılmaz, başvuru sayılmaz, İK'ya görünmez. Ham CV metni, e-posta ve telefon
+  yanıta konmaz. Sınır: kullanıcı başına saatte 10 kontrol.
+- **ATS puanı** = `round(0.6 × anahtar kelime kapsamı + 0.4 × biçim puanı)`. İlandaki anahtar kelimeleri yapay zekâ
+  çıkarır, CV'de geçip geçmediğini sunucu birebir arar (zorunlular 2 kat sayılır); 6 biçim kontrolü (okunabilir
+  metin, sayfa sayısı, görseller, standart bölüm başlıkları, iletişim bilgisi, ikon/özel karakter) PDF'ten ölçülür.
+- **Sorular:** raporda adaya gösterilen 3 mülakat sorusu hazırlık sorularıdır; İK'nın başvurudaki doğrulama soruları
+  adaya yine gösterilmez.
 
 ## Güvenlik
 

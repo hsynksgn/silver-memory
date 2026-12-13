@@ -11,12 +11,12 @@ Spring Boot backend + React web + Flutter mobil.
   prompt, GeminiService, EmbeddingService) ve Faz 4b (V4 batch_upload_items, async analiz, toplu yükleme, SSE,
   Auth/User/JobPosting/Application servisleri, specification) ve Faz 4c (InterviewService, ConsentService;
   DataRetentionService ve `app.data-retention` ayarı yok — okul projesi kararı) ve Faz 4d (controller'lar, SSE uçları, DataInitializer) tamamlandı;
-  backend bitti. 273 backend testi geçiyor (2026-12-13).
+  backend bitti. 306 backend testi geçiyor (2026-12-14).
   **Faz 5 (React web) tamamlandı:** 5a (altyapı, giriş/kayıt, oturum, useSse), 5b (İK paneli: `/ik` altındaki
   ilan, yükleme, karşılaştırma, havuz, başvuru detayı ekranları) ve 5c (aday paneli: `/aday` altında öneriler,
-  ilanlar ve başvuru, başvurularım, kariyer yol haritası, hızlı analiz, ayarlar/verilerim; tam ekran mülakat
-  simülatörü `/aday/mulakat/:id`) tamamlandı, 111 web testi geçiyor. Proje doğrulama soruları adaya
-  yalnızca hızlı analizde gösterilir, başvuru sayfasında gösterilmez (kullanıcı kararı).
+  ilanlar ve başvuru, başvurularım, kariyer yol haritası, CV kontrolü + ATS raporu (ilan sayfasında ve `/aday/cv-kontrolu`; eski hızlı analiz yerine), ayarlar/verilerim; tam ekran mülakat
+  simülatörü `/aday/mulakat/:id`) tamamlandı, 122 web testi geçiyor (2026-12-14). Raporda adaya 3 mülakat hazırlık sorusu gösterilir; İK'nın
+  başvurudaki proje doğrulama soruları adaya gösterilmez (kullanıcı kararı).
   5d: `web/Dockerfile` (Node build → root olmayan Nginx, 8080), `web/nginx/default.conf` (/api ve SSE proxy,
   SPA yönlendirmesi, CSP ve güvenlik header'ları; X-Forwarded-For istemciden alınmaz, `$remote_addr` yazılır),
   compose'a `web` servisi (API portu yalnızca 127.0.0.1), Swagger `SWAGGER_ENABLED` ile (prod kapalı, dev açık),
@@ -24,8 +24,9 @@ Spring Boot backend + React web + Flutter mobil.
   **Faz 6 (Flutter mobil) tamamlandı:** 6a (proje, tema, dio + JWT, oturum, giriş/kayıt + rıza, SSE istemcisi)
   ve 6b (aday ekranları: alt gezinmeli `CandidateHome`, öneriler, ilanlar + PDF başvuru, başvurularım, başvuru detayı
   + yol haritası kartları, geri çekme, mülakat + rapor paylaşımı, profil CV'si) ve 6c (İK ekranları: `RecruiterHome` ilan listesi, ilan ekranı: istatistik + puan dağılımı + puana
-  göre adaylar + ilanı kapatma, aday ekranı: karar + doğrulama soruları + paylaşılan raporlar) tamamlandı, 68 mobil
-  test geçiyor. Proje doğrulama soruları mobilde de adaya gösterilmez (İK ekranında gösterilir). İlan oluşturma
+  göre adaylar + ilanı kapatma, aday ekranı: karar + doğrulama soruları + paylaşılan raporlar) tamamlandı, 71 mobil
+  test geçiyor (2026-12-14). Mobilde de ilan ekranında "Önce CV'mi kontrol et" ile CV kontrolü raporu (`CvCheckScreen`)
+  var; doğrulama soruları mobilde de adaya gösterilmez (İK ekranında gösterilir). İlan oluşturma
   ve toplu yükleme mobilde yok (spesifikasyon Bölüm 9 kapsamı dışında); web panelinde.
 - Fazlar sırayla yapılır. Bir faz bitmeden sonrakine geçme.
 
