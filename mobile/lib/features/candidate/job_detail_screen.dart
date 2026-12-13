@@ -11,8 +11,10 @@ import '../../ui/page_frame.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 import 'application_detail_screen.dart';
+import 'cv_check_screen.dart';
 
-/// İlan detayı ve PDF CV ile başvuru.
+/// İlan detayı ve PDF CV ile başvuru. "Önce CV’mi kontrol et" başvurmadan önce CV kontrolü raporunu açar
+/// ([CvCheckScreen]); rapordan aynı dosyayla başvurulursa ekran dönen başvuruyu gösterir.
 ///
 /// Aynı ilana ikinci kez başvurulamaz (geri çekilmiş olsa bile); daha önce başvurulduysa başvuru düğmesi yerine
 /// mevcut başvuruya geçiş gösterilir.
@@ -57,6 +59,32 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
     setState(() {
       _file = file;
       _applyError = file.problem;
+    });
+  }
+
+  /// Seçili dosyayı (yoksa yeni seçileni) CV kontrolüne gönderir. Rapordan başvurulursa ekran, dönen başvuruyla
+  /// "Bu ilana başvurdun" hâline geçer.
+  Future<void> _check(Job job) async {
+    var file = _file;
+    if (file == null) {
+      file = await context.read<PdfPicker>()();
+      if (file == null || !mounted) return;
+      setState(() {
+        _file = file;
+        _applyError = file!.problem;
+      });
+    }
+    if (file.problem != null || !mounted) return;
+    final application = await Navigator.of(context).push<Application>(
+      MaterialPageRoute(
+        builder: (_) => CvCheckScreen(job: job, file: file!),
+      ),
+    );
+    if (application == null || !mounted) return;
+    setState(() {
+      _file = null;
+      _applyError = null;
+      _future = Future.value((job, application));
     });
   }
 
@@ -217,6 +245,12 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
               onPressed: _applying || file.problem != null ? null : _apply,
               child: Text(_applying ? 'Gönderiliyor' : 'Başvur'),
             ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: _applying || (file != null && file.problem != null) ? null : () => _check(job),
+            icon: const Icon(Icons.fact_check_outlined),
+            label: const Text('Önce CV’mi kontrol et'),
+          ),
         ],
       ),
     );

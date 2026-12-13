@@ -43,6 +43,12 @@ extension CandidateApi on ApiClient {
     receiveTimeout: const Duration(seconds: 60),
   );
 
+  /// CV kontrolü: dosya yüklenir, yanıt yapay zekâ değerlendirmesini bekler (Gemini zaman aşımı + yeniden deneme).
+  static final _uploadAiOptions = Options(
+    sendTimeout: const Duration(seconds: 60),
+    receiveTimeout: const Duration(seconds: 150),
+  );
+
   Map<String, dynamic> _map(dynamic data) => data as Map<String, dynamic>;
 
   // --- İlanlar ---------------------------------------------------------------
@@ -80,6 +86,17 @@ extension CandidateApi on ApiClient {
       options: _uploadOptions,
     ),
     (data) => Application.fromJson(_map(data)),
+  );
+
+  /// Başvurmadan önce PDF CV'yi ilana göre kontrol eder: uyum ve ATS raporu. Hiçbir şey kaydedilmez;
+  /// ilan başvuruya kapalıysa 422.
+  Future<CvCheckReport> checkCv(int jobId, PdfFile file) => send(
+    (dio) => dio.post(
+      '/applications/cv-check',
+      data: FormData.fromMap({'jobId': '$jobId', 'file': file.toMultipart()}),
+      options: _uploadAiOptions,
+    ),
+    (data) => CvCheckReport.fromJson(_map(data)),
   );
 
   Future<PageResult<Application>> myApplications({int page = 0, int size = pageSize}) => send(

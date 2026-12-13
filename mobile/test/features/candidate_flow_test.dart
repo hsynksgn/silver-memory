@@ -147,6 +147,77 @@ void main() {
     await app.dispose(tester);
   });
 
+  testWidgets('ilan ekranında CV kontrolü raporu gösterilir ve aynı CV ile başvurulur', (tester) async {
+    var applied = false;
+    routes
+      ..on('GET /jobs/1', FakeReply(200, jobJson()))
+      ..on(
+        'GET /applications/my',
+        (RequestOptions _) =>
+            FakeReply(200, pageJson(applied ? [applicationJson(status: 'PROCESSING', score: null)] : [])),
+      )
+      ..on('POST /applications/cv-check', FakeReply(200, cvCheckJson()))
+      ..on('POST /applications/apply', (RequestOptions _) {
+        applied = true;
+        return FakeReply(201, applicationJson(status: 'PROCESSING', score: null));
+      });
+    await open(tester);
+    await openTab(tester, 'İlanlar');
+    await tap(tester, find.text('Java Geliştirici'));
+
+    app.nextPdf = const PdfFile(name: 'ozgecmis.pdf', bytes: [37, 80, 68, 70]);
+    await tapWithSpinner(tester, find.widgetWithText(OutlinedButton, 'Önce CV’mi kontrol et'));
+
+    final check = requests('POST', '/applications/cv-check').single;
+    expect(check.sendTimeout, const Duration(seconds: 60));
+    expect(check.receiveTimeout, const Duration(seconds: 150));
+    final checkForm = check.data as FormData;
+    expect(checkForm.fields.single.key, 'jobId');
+    expect(checkForm.fields.single.value, '1');
+    expect(checkForm.files.single.value.filename, 'ozgecmis.pdf');
+    for (final title in [
+      'Genel tablo',
+      'İlanın şartları',
+      'ATS uygunluğu',
+      'Yapılacaklar',
+      'Mülakatta sorulabilecekler',
+    ]) {
+      expect(find.text(title), findsOneWidget, reason: title);
+    }
+    expect(find.text('Başvurmaya değer; iki eksiği kapatırsan güçlü bir aday olursun.'), findsOneWidget);
+    expect(find.text('Teknik yetkinlik'), findsOneWidget);
+    expect(find.text('Karşılanıyor'), findsOneWidget);
+    expect(find.text('Kısmen'), findsOneWidget);
+    expect(find.text('Eksik'), findsOneWidget);
+    expect(find.text('CV’de karşılığı yok.'), findsOneWidget);
+    // Bulunmayan anahtar kelime ekran okuyucuya "CV’de yok" diye okunur
+    final semantics = tester.ensureSemantics();
+    await tester.ensureVisible(find.text('Anahtar kelimeler'));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('PostgreSQL (zorunlu): CV’de yok'), findsOneWidget);
+    semantics.dispose();
+    expect(find.text('Nasıl hesaplandı: anahtar kelime kapsamı %60, biçim kontrolleri %40.'), findsOneWidget);
+    // Alıntısız öneride yalnızca "Öneri:", alıntılıda "Önce:" ve "Sonra:"
+    expect(find.text('Öneri:'), findsOneWidget);
+    expect(find.text('Önce:'), findsOneWidget);
+    expect(find.text('Sonra:'), findsOneWidget);
+    // Yüksek öncelikli öneri önce gelir
+    expect(
+      tester.getTopLeft(find.text('Proje sonuçlarını sayıyla yaz')).dy,
+      lessThan(tester.getTopLeft(find.text('Özet bölümü ekle')).dy),
+    );
+
+    await tapWithSpinner(tester, find.widgetWithText(FilledButton, 'Bu CV ile başvur'));
+
+    final form = requests('POST', '/applications/apply').single.data as FormData;
+    expect(form.fields.single.value, '1');
+    expect(form.files.single.value.filename, 'ozgecmis.pdf');
+    expect(find.text('Genel tablo'), findsNothing);
+    expect(find.text('Bu ilana başvurdun'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Başvurunu gör'), findsOneWidget);
+    await app.dispose(tester);
+  });
+
   testWidgets('daha önce başvurulan ilanda başvuru düğmesi yerine mevcut başvuru gösterilir', (tester) async {
     routes
       ..on('GET /jobs/1', FakeReply(200, jobJson()))

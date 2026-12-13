@@ -462,3 +462,237 @@ class SubmitAnswerResult {
     );
   }
 }
+
+// --- CV kontrolü ve ATS raporu (backend: CvCheckReport; hiçbir şey kaydedilmez) -----------------------------
+
+/// Uyum puanının kategorisi; etiketler web (`labels.ts`) ile aynı.
+enum ScoreCategory {
+  technicalSkills('TECHNICAL_SKILLS', 'Teknik yetkinlik'),
+  experience('EXPERIENCE', 'Deneyim'),
+  education('EDUCATION', 'Eğitim'),
+  projects('PROJECTS', 'Projeler');
+
+  const ScoreCategory(this.json, this.label);
+
+  final String json;
+  final String label;
+
+  static ScoreCategory fromJson(Object? value) =>
+      values.firstWhere((category) => category.json == value, orElse: () => ScoreCategory.technicalSkills);
+}
+
+/// İlan şartının (veya anahtar kelimenin) önemi.
+enum RequirementImportance {
+  required('REQUIRED', 'Zorunlu'),
+  preferred('PREFERRED', 'Tercih');
+
+  const RequirementImportance(this.json, this.label);
+
+  final String json;
+  final String label;
+
+  static RequirementImportance fromJson(Object? value) => values.firstWhere(
+    (importance) => importance.json == value,
+    orElse: () => RequirementImportance.preferred,
+  );
+}
+
+/// İlan şartının CV'de karşılanma durumu. Renk tek başına anlam taşımaz; bu metin her zaman yazılır.
+enum RequirementStatus {
+  met('MET', 'Karşılanıyor'),
+  partial('PARTIAL', 'Kısmen'),
+  missing('MISSING', 'Eksik');
+
+  const RequirementStatus(this.json, this.label);
+
+  final String json;
+  final String label;
+
+  static RequirementStatus fromJson(Object? value) =>
+      values.firstWhere((status) => status.json == value, orElse: () => RequirementStatus.missing);
+}
+
+/// İyileştirme önerisinin önceliği; değerler yüksekten düşüğe sıralıdır.
+enum ImprovementPriority {
+  high('HIGH', 'Yüksek'),
+  medium('MEDIUM', 'Orta'),
+  low('LOW', 'Düşük');
+
+  const ImprovementPriority(this.json, this.label);
+
+  final String json;
+  final String label;
+
+  static ImprovementPriority fromJson(Object? value) =>
+      values.firstWhere((priority) => priority.json == value, orElse: () => ImprovementPriority.medium);
+}
+
+/// Uyum puanının bir kategorisi ve kısa yorumu.
+class ScoreItem {
+  const ScoreItem({required this.category, required this.score, required this.comment});
+
+  factory ScoreItem.fromJson(Map<String, dynamic> json) => ScoreItem(
+    category: ScoreCategory.fromJson(json['category']),
+    score: _int(json['score']) ?? 0,
+    comment: json['comment'] as String? ?? '',
+  );
+
+  final ScoreCategory category;
+  final int score;
+  final String comment;
+}
+
+/// İlanın tek bir şartı. [evidence] (CV'den alıntı) ve [note] boş olabilir.
+class RequirementCheck {
+  const RequirementCheck({
+    required this.requirement,
+    required this.importance,
+    required this.status,
+    this.evidence = '',
+    this.note = '',
+  });
+
+  factory RequirementCheck.fromJson(Map<String, dynamic> json) => RequirementCheck(
+    requirement: json['requirement'] as String? ?? '',
+    importance: RequirementImportance.fromJson(json['importance']),
+    status: RequirementStatus.fromJson(json['status']),
+    evidence: json['evidence'] as String? ?? '',
+    note: json['note'] as String? ?? '',
+  );
+
+  final String requirement;
+  final RequirementImportance importance;
+  final RequirementStatus status;
+  final String evidence;
+  final String note;
+}
+
+/// CV için iyileştirme önerisi. [before] boşsa CV'den alıntı yoktur; yalnızca [after] (öneri) gösterilir.
+class Improvement {
+  const Improvement({
+    required this.priority,
+    required this.title,
+    this.detail = '',
+    this.before = '',
+    this.after = '',
+  });
+
+  factory Improvement.fromJson(Map<String, dynamic> json) => Improvement(
+    priority: ImprovementPriority.fromJson(json['priority']),
+    title: json['title'] as String? ?? '',
+    detail: json['detail'] as String? ?? '',
+    before: json['before'] as String? ?? '',
+    after: json['after'] as String? ?? '',
+  );
+
+  final ImprovementPriority priority;
+  final String title;
+  final String detail;
+  final String before;
+  final String after;
+}
+
+/// İlan anahtar kelimesinin CV'de birebir bulunup bulunmadığı (sunucuda ölçülür).
+class KeywordMatch {
+  const KeywordMatch({required this.term, required this.importance, required this.found});
+
+  factory KeywordMatch.fromJson(Map<String, dynamic> json) => KeywordMatch(
+    term: json['term'] as String? ?? '',
+    importance: RequirementImportance.fromJson(json['importance']),
+    found: json['found'] as bool? ?? false,
+  );
+
+  final String term;
+  final RequirementImportance importance;
+  final bool found;
+}
+
+/// Tek bir ATS biçim kontrolü.
+class AtsCheck {
+  const AtsCheck({required this.key, required this.label, required this.passed, this.detail = ''});
+
+  factory AtsCheck.fromJson(Map<String, dynamic> json) => AtsCheck(
+    key: json['key'] as String? ?? '',
+    label: json['label'] as String? ?? '',
+    passed: json['passed'] as bool? ?? false,
+    detail: json['detail'] as String? ?? '',
+  );
+
+  final String key;
+  final String label;
+  final bool passed;
+  final String detail;
+}
+
+/// ATS'nin içerikle ilgili bulgusu ve çözüm önerisi.
+class ContentIssue {
+  const ContentIssue({required this.issue, this.suggestion = ''});
+
+  factory ContentIssue.fromJson(Map<String, dynamic> json) =>
+      ContentIssue(issue: json['issue'] as String? ?? '', suggestion: json['suggestion'] as String? ?? '');
+
+  final String issue;
+  final String suggestion;
+}
+
+List<T> _list<T>(Object? value, T Function(Map<String, dynamic>) item) =>
+    (value as List? ?? const []).map((e) => item(e as Map<String, dynamic>)).toList();
+
+/// ATS ölçümü: puan = %60 anahtar kelime kapsamı + %40 biçim kontrolleri (sunucuda hesaplanır).
+class Ats {
+  const Ats({
+    required this.score,
+    required this.keywordCoverage,
+    this.keywords = const [],
+    this.checks = const [],
+    this.contentIssues = const [],
+  });
+
+  factory Ats.fromJson(Map<String, dynamic> json) => Ats(
+    score: _int(json['score']) ?? 0,
+    keywordCoverage: _int(json['keywordCoverage']) ?? 0,
+    keywords: _list(json['keywords'], KeywordMatch.fromJson),
+    checks: _list(json['checks'], AtsCheck.fromJson),
+    contentIssues: _list(json['contentIssues'], ContentIssue.fromJson),
+  );
+
+  final int score;
+  final int keywordCoverage;
+  final List<KeywordMatch> keywords;
+  final List<AtsCheck> checks;
+  final List<ContentIssue> contentIssues;
+}
+
+/// Başvurmadan önce CV'nin ilana göre kontrolü: uyum değerlendirmesi ve ATS raporu (web ile aynı alan adları).
+class CvCheckReport {
+  const CvCheckReport({
+    required this.verdict,
+    required this.summary,
+    required this.matchScore,
+    required this.ats,
+    this.scoreBreakdown = const [],
+    this.requirements = const [],
+    this.improvements = const [],
+    this.interviewQuestions = const [],
+  });
+
+  factory CvCheckReport.fromJson(Map<String, dynamic> json) => CvCheckReport(
+    verdict: json['verdict'] as String? ?? '',
+    summary: json['summary'] as String? ?? '',
+    matchScore: _int(json['matchScore']) ?? 0,
+    scoreBreakdown: _list(json['scoreBreakdown'], ScoreItem.fromJson),
+    requirements: _list(json['requirements'], RequirementCheck.fromJson),
+    improvements: _list(json['improvements'], Improvement.fromJson),
+    interviewQuestions: _strings(json['interviewQuestions']),
+    ats: Ats.fromJson(json['ats'] as Map<String, dynamic>? ?? const {}),
+  );
+
+  final String verdict;
+  final String summary;
+  final int matchScore;
+  final List<ScoreItem> scoreBreakdown;
+  final List<RequirementCheck> requirements;
+  final List<Improvement> improvements;
+  final List<String> interviewQuestions;
+  final Ats ats;
+}

@@ -117,8 +117,9 @@ class StatusChip extends StatelessWidget {
     final (background, foreground) = switch (status) {
       ApplicationStatus.processing => (AppColors.ice, AppColors.brandDeep),
       ApplicationStatus.analyzed => (AppColors.sheet, AppColors.brandDeep),
-      ApplicationStatus.failed => (const Color(0xFFFDECEE), AppColors.danger),
-      ApplicationStatus.shortlisted => (const Color(0xFFE3F6EE), AppColors.success),
+      ApplicationStatus.failed => (AppColors.dangerSoft, AppColors.danger),
+      // Yeşil zeminde küçük metin: koyu yeşil (4.5:1 üstü)
+      ApplicationStatus.shortlisted => (AppColors.successSoft, AppColors.successDeep),
       ApplicationStatus.rejected => (AppColors.paper, AppColors.inkSoft),
       ApplicationStatus.withdrawn => (AppColors.paper, AppColors.inkFaint),
     };

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:ai_hire_mobile/core/api/candidate_api.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -55,7 +56,9 @@ void main() {
         ..on('GET /applications/my', FakeReply(200, pageJson([applicationJson()])))
         ..on('GET /applications/10', FakeReply(200, detailJson()))
         ..on('GET /interviews', const FakeReply(200, []))
-        ..on('GET /jobs', FakeReply(200, pageJson([jobJson()])));
+        ..on('GET /jobs', FakeReply(200, pageJson([jobJson(), jobJson(id: 2, title: 'Veri Mühendisi')])))
+        ..on('GET /jobs/2', FakeReply(200, jobJson(id: 2, title: 'Veri Mühendisi')))
+        ..on('POST /applications/cv-check', FakeReply(200, cvCheckJson(long: true)));
       final app = TestApp(handler: routes.handle);
       await app.pump(tester);
       await app.signInDirectly(tester);
@@ -63,6 +66,22 @@ void main() {
         await tap(tester, find.descendant(of: find.byType(NavigationBar), matching: find.text(tab)));
       }
       await tap(tester, find.text('Java Geliştirici'));
+      await scrollToEnd(tester);
+      await tap(tester, find.byTooltip('Geri'));
+
+      // Başvurulmamış ilan ve CV kontrolü raporu (uzun şart ve öneri metinleriyle)
+      await tap(tester, find.descendant(of: find.byType(NavigationBar), matching: find.text('İlanlar')));
+      await tap(tester, find.text('Veri Mühendisi'));
+      app.nextPdf = const PdfFile(name: 'ozgecmis.pdf', bytes: [37, 80, 68, 70]);
+      final check = find.widgetWithText(OutlinedButton, 'Önce CV’mi kontrol et');
+      await tester.ensureVisible(check);
+      await tester.pumpAndSettle();
+      await tester.tap(check);
+      // Rapor yüklenirken dönen gösterge var: kareler elle ilerletilir
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.text('Yapılacaklar'), findsOneWidget);
       await scrollToEnd(tester);
       await app.dispose(tester);
     });

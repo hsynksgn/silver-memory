@@ -74,6 +74,41 @@ void main() {
     expect(PdfFile(name: 'cv.pdf', bytes: List.filled(PdfFile.maxBytes + 1, 0)).problem, contains('5 MB'));
   });
 
+  test('cvKontroluRaporuAyristirilir', () {
+    final report = CvCheckReport.fromJson(cvCheckJson());
+
+    expect(report.matchScore, 72);
+    expect(report.verdict, startsWith('Başvurmaya değer'));
+    expect(report.scoreBreakdown.map((item) => item.category), [
+      ScoreCategory.technicalSkills,
+      ScoreCategory.experience,
+      ScoreCategory.education,
+      ScoreCategory.projects,
+    ]);
+    expect(report.scoreBreakdown.first.category.label, 'Teknik yetkinlik');
+    expect(report.requirements.map((item) => item.status), [
+      RequirementStatus.met,
+      RequirementStatus.missing,
+      RequirementStatus.partial,
+    ]);
+    expect(report.requirements.last.importance, RequirementImportance.preferred);
+    expect(report.requirements[1].evidence, isEmpty);
+    expect(report.improvements.map((item) => item.priority), [
+      ImprovementPriority.low,
+      ImprovementPriority.high,
+    ]);
+    expect(report.improvements.first.before, isEmpty);
+    expect(report.interviewQuestions, hasLength(1));
+    expect(report.ats.score, 64);
+    expect(report.ats.keywordCoverage, 60);
+    expect(report.ats.keywords.where((keyword) => !keyword.found).single.term, 'PostgreSQL');
+    expect(report.ats.keywords.first.importance, RequirementImportance.required);
+    expect(report.ats.checks.map((check) => check.passed), [true, false]);
+    expect(report.ats.contentIssues.single.suggestion, 'Hepsini AA/YYYY yaz.');
+    expect(RequirementStatus.fromJson('PARTIAL').label, 'Kısmen');
+    expect(ImprovementPriority.fromJson('MEDIUM').label, 'Orta');
+  });
+
   test('yol haritası ilerlemesi kullanıcıya ve başvuruya özeldir', () async {
     final store = RoadmapProgressStore(MemoryKeyValueStore());
     await store.write(1, 10, {3, 1});

@@ -161,3 +161,83 @@ Map<String, dynamic> statsJson({double? average = 71.6}) => {
   'averageScore': average,
   'scoreDistribution': {'0-24': 0, '25-49': 1, '50-74': 1, '75-100': 2},
 };
+
+/// CV kontrolü raporu (backend: `CvCheckReport`). [long]: dar ekran testi için uzun Türkçe şart ve öneri metinleri.
+Map<String, dynamic> cvCheckJson({bool long = false}) {
+  final longText = long
+      ? ' — mikroservis mimarisinde dağıtık işlem yönetimi, gözlemlenebilirlik ve sürekli entegrasyon '
+            'süreçlerinde uçtan uca sorumluluk almış olmak'
+      : '';
+  return {
+    'verdict': 'Başvurmaya değer; iki eksiği kapatırsan güçlü bir aday olursun.',
+    'summary': 'Java ve Spring deneyimin ilanla örtüşüyor, veritabanı tarafı zayıf.',
+    'matchScore': 72,
+    'scoreBreakdown': [
+      {'category': 'TECHNICAL_SKILLS', 'score': 80, 'comment': 'Java ve Spring Boot güçlü.'},
+      {'category': 'EXPERIENCE', 'score': 65, 'comment': 'İki yıllık deneyim şartı sınırda.'},
+      {'category': 'EDUCATION', 'score': 90, 'comment': 'Bilgisayar mühendisliği.'},
+      {'category': 'PROJECTS', 'score': 55, 'comment': 'Projelerde ölçülebilir sonuç yok.'},
+    ],
+    'requirements': [
+      {
+        'requirement': 'Spring Boot ile REST servisi geliştirme$longText',
+        'importance': 'REQUIRED',
+        'status': 'MET',
+        'evidence': 'Spring Boot ile kütüphane API’si geliştirdim.',
+        'note': '',
+      },
+      {
+        'requirement': 'PostgreSQL deneyimi',
+        'importance': 'REQUIRED',
+        'status': 'MISSING',
+        'evidence': '',
+        'note': '',
+      },
+      {
+        'requirement': 'Docker bilgisi',
+        'importance': 'PREFERRED',
+        'status': 'PARTIAL',
+        'evidence': '',
+        'note': 'Yalnızca bir projede adı geçiyor.',
+      },
+    ],
+    'improvements': [
+      {
+        'priority': 'LOW',
+        'title': 'Özet bölümü ekle',
+        'detail': 'İşe alımcı ilk birkaç satıra bakar.',
+        'before': '',
+        'after': 'Spring Boot ile REST servisleri geliştiren backend geliştiricisi.',
+      },
+      {
+        'priority': 'HIGH',
+        'title': 'Proje sonuçlarını sayıyla yaz$longText',
+        'detail': 'Ölçülebilir sonuç güven verir.',
+        'before': 'Kütüphane API’si geliştirdim.',
+        'after': 'Kütüphane API’sini geliştirdim; yanıt süresini [%X] kısalttım.$longText',
+      },
+    ],
+    'interviewQuestions': ['Kütüphane API’sinde işlem yönetimini nasıl yaptın?'],
+    'ats': {
+      'score': 64,
+      'keywordCoverage': 60,
+      'keywords': [
+        {'term': 'Spring Boot', 'importance': 'REQUIRED', 'found': true},
+        {'term': 'PostgreSQL', 'importance': 'REQUIRED', 'found': false},
+        {'term': 'Docker', 'importance': 'PREFERRED', 'found': true},
+      ],
+      'checks': [
+        {'key': 'TEXT_LAYER', 'label': 'Metin okunabiliyor', 'passed': true, 'detail': 'PDF metin içeriyor.'},
+        {
+          'key': 'CONTACT',
+          'label': 'İletişim bilgisi',
+          'passed': false,
+          'detail': 'CV’de e-posta adresi bulunamadı.$longText',
+        },
+      ],
+      'contentIssues': [
+        {'issue': 'Tarih biçimleri tutarsız', 'suggestion': 'Hepsini AA/YYYY yaz.'},
+      ],
+    },
+  };
+}

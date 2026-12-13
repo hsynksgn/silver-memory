@@ -27,7 +27,19 @@ abstract final class AppColors {
   static const rule = Color(0xFFE1ECFA);
 
   static const danger = Color(0xFFC62E3A);
+
+  /// Hata yumuşak zemini; üstünde [danger] metni 4.8:1.
+  static const dangerSoft = Color(0xFFFDECEE);
   static const success = Color(0xFF138A5B);
+
+  /// Başarı yumuşak zemini ve üstündeki metin rengi: [success] bu zeminde 3.9:1'de kalıyor, [successDeep] 5.1:1
+  /// (web `success-deep`).
+  static const successSoft = Color(0xFFE1F5EC);
+  static const successDeep = Color(0xFF0F7352);
+
+  /// "Kısmen" durumu: uyarı metni ve zemini (4.7:1). Sarı `marker` yalnızca eşleşen içerik içindir, burada kullanılmaz.
+  static const warning = Color(0xFFB45309);
+  static const warningSoft = Color(0xFFFFF8D6);
 }
 
 /// Gömülü yazı tiplerinin pubspec'teki aile adları.
