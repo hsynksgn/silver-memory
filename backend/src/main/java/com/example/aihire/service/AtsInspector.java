@@ -34,8 +34,12 @@ public class AtsInspector {
 
     private static final int MAX_HEADING_LENGTH = 40;
     private static final Pattern EMAIL = Pattern.compile("[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+");
-    // Rakamla başlayıp biten, aralarında boşluk/tire/parantez olabilen dizi; rakam sayısı ayrıca denetlenir.
-    private static final Pattern PHONE_CANDIDATE = Pattern.compile("(?<![\\d])\\+?\\d[\\d\\s\\-().]{8,}\\d");
+    // Türkiye cep numarası: isteğe bağlı +90/0090, 5xx, 3-2-2 gruplama. Ayraçlar yalnızca boşluk, tire, nokta
+    // (satır sonu değil) ve numara rakamla başlayıp bitmeli; böylece "09.2018 - 06.2022" ya da TC kimlik no eşleşmez.
+    private static final Pattern PHONE_TR = Pattern.compile(
+            "(?<![\\d+])(?:(?:\\+|00)90[ \\-]?)?\\(?0?5\\d{2}\\)?[ \\-.]?\\d{3}[ \\-.]?\\d{2}[ \\-.]?\\d{2}(?!\\d)");
+    // Genel uluslararası biçim: "+" ile başlar, ülke kodu ve en az iki rakam grubu (toplam >= 10 rakam ayrıca denetlenir).
+    private static final Pattern PHONE_INTL = Pattern.compile("(?<!\\d)\\+\\d{1,3}(?:[ \\-.]?\\(?\\d{2,}\\)?){2,}");
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
 
     /**
@@ -170,9 +174,11 @@ public class AtsInspector {
     }
 
     private static boolean hasPhone(String text) {
-        Matcher m = PHONE_CANDIDATE.matcher(text);
+        if (PHONE_TR.matcher(text).find()) {
+            return true;
+        }
+        Matcher m = PHONE_INTL.matcher(text);
         while (m.find()) {
-            // En az 10 rakam: +90 5xx xxx xx xx, 05xx..., uluslararası numaralar.
             if (m.group().chars().filter(Character::isDigit).count() >= 10) {
                 return true;
             }

@@ -76,6 +76,26 @@ class AtsInspectorTest {
     }
 
     @Test
+    @DisplayName("Tarih aralığı, TC kimlik no ve satırlara bölünmüş rakamlar telefon sayılmaz")
+    void telefonOlmayanRakamDizileriTelefonSayilmaz() {
+        for (String junk : List.of("09.2018 - 06.2022", "2018 2019 2020", "52345678901", "0532 123\n45 67 89",
+                "12345678901")) {
+            AtsCheck c = check(inspector.inspect(pdf(1, "Deneyim\nayse@example.com\n" + junk)), "CONTACT_INFO");
+            assertThat(c.passed()).as(junk).isFalse();
+        }
+    }
+
+    @Test
+    @DisplayName("Türkiye ve uluslararası telefon biçimleri tanınır")
+    void telefonBicimleriTanir() {
+        for (String phone : List.of("+90 532 123 45 67", "0532 123 45 67", "(0532) 123-4567", "05321234567",
+                "+49 170 1234567")) {
+            AtsCheck c = check(inspector.inspect(pdf(1, "Deneyim\nayse@example.com\n" + phone)), "CONTACT_INFO");
+            assertThat(c.passed()).as(phone).isTrue();
+        }
+    }
+
+    @Test
     @DisplayName("Görselli PDF görsel kontrolünden kalır")
     void gorselliPdfGorselKontrolundenKalir() {
         PdfService.ExtractedPdf withImage = new PdfService.ExtractedPdf(GOOD_CV, "x", 1, TestPdfs.imagePdf("Deneyim"));
