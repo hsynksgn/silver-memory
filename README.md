@@ -234,7 +234,7 @@ TEST_DB_URL=jdbc:postgresql://localhost:5432/ai_hire_test \
 TEST_DB_USERNAME=postgres TEST_DB_PASSWORD=postgres ./mvnw test
 ```
 
-Son ölçüm (2026-12-14): **306 backend testi**, hepsi geçiyor (`.\mvnw.cmd verify`, Docker açıkken 0 atlanan).
+Son ölçüm (2026-12-14): **319 backend testi**, hepsi geçiyor (`.\mvnw.cmd verify`, Docker açıkken 0 atlanan).
 
 Test kapsamı (JaCoCo): `.\mvnw.cmd verify` testleri çalıştırır, `backend/target/site/jacoco/index.html` raporunu
 üretir ve servis katmanının satır kapsamı %70'in altındaysa başarısız olur (spesifikasyon Bölüm 11). Şu an servis
@@ -249,7 +249,7 @@ npm run lint      # ESLint
 npm run build     # TypeScript kontrolü + üretim derlemesi
 ```
 
-Son ölçüm (2026-12-14): **122 web testi**, hepsi geçiyor.
+Son ölçüm (2026-12-14): **125 web testi**, hepsi geçiyor.
 
 Mobil testler (birim + widget; ağ ve SSE sahte, backend gerekmez):
 
@@ -266,14 +266,14 @@ eşiği dahil; `REQUIRE_DB_TESTS=true` ile veritabanı testleri atlanamaz), web 
 mobil (`dart format`, `flutter analyze`, `flutter test`). AI çağrıları testlerde sahte olduğu için gizli anahtar
 gerekmez. Kapsam raporu çalıştırmanın "Artifacts" bölümünden indirilebilir.
 
-Son ölçüm (2026-12-14): **71 mobil test**, hepsi geçiyor. Dar ekran testi (`test/features/narrow_screen_test.dart`) 320 px genişlik ve %130 yazı boyutunda gerçek yazı tipleriyle taşma arar.
+Son ölçüm (2026-12-14): **72 mobil test**, hepsi geçiyor. Dar ekran testi (`test/features/narrow_screen_test.dart`) 320 px genişlik ve %130 yazı boyutunda gerçek yazı tipleriyle taşma arar.
 
 ## CV kontrolü ve ATS raporu
 
 Aday, başvurmadan önce PDF CV'sini bir ilana göre kontrol ettirir; uyum puanı, şart şart karşılaştırma, ATS
 uygunluğu, öncelikli yapılacaklar ve 3 mülakat hazırlık sorusu içeren rapor alır. Rapordan aynı dosyayla başvurulabilir.
 
-- **Uç:** `POST /api/applications/cv-check` (aday rolü; `multipart`: `cv` PDF + `jobId` **ya da** `jobText`, ikisi
+- **Uç:** `POST /api/applications/cv-check` (aday rolü; `multipart`: `file` PDF + `jobId` **ya da** `jobText`, ikisi
   birden ya da hiçbiri → 400). Eski `quick-analyze` ucunun yerini alır. Kapalı ilan → 422.
 - **Nerede:** web'de ilan sayfasındaki "Önce CV'mi kontrol et" ve "CV kontrolü" sayfası (`/aday/cv-kontrolu`, ilan
   metni yapıştırılarak; eski `/aday/hizli-analiz` adresi buraya yönlendirilir); mobilde ilan ekranı (`CvCheckScreen`).
