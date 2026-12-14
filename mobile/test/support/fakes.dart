@@ -18,10 +18,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Sahte HTTP yanıtı.
 class FakeReply {
-  const FakeReply(this.status, [this.body]);
+  const FakeReply(this.status, [this.body, this.headers = const {}]);
 
   final int status;
   final Object? body;
+
+  /// Ek yanıt başlıkları (ör. `content-disposition`).
+  final Map<String, String> headers;
 }
 
 /// Ağa çıkmadan istekleri yanıtlayan dio adaptörü. Gerçek [ApiClient] (interceptor'ları dahil) test edilir.
@@ -50,6 +53,7 @@ class FakeAdapter implements HttpClientAdapter {
       reply.status,
       headers: {
         Headers.contentTypeHeader: [isJson ? 'application/json' : 'text/html'],
+        for (final MapEntry(:key, :value) in reply.headers.entries) key: [value],
       },
     );
   }
@@ -161,6 +165,10 @@ class TestApp {
   /// PDF seçicinin bir sonraki seçimde döndüreceği dosya (null: kullanıcı vazgeçti).
   PdfFile? nextPdf;
 
+  /// Kaydedilen dosyalar (ad → baytlar). [cancelSave] true ise kullanıcı kaydetme penceresinden vazgeçer.
+  final Map<String, List<int>> savedFiles = {};
+  bool cancelSave = false;
+
   /// Uygulamayı açar (saklı oturum yoksa giriş ekranı).
   Future<void> pump(WidgetTester tester) async {
     await session.restore();
@@ -172,6 +180,11 @@ class TestApp {
           live: live,
           store: store,
           pickPdf: () async => nextPdf,
+          saveFile: ({required fileName, required bytes}) async {
+            if (cancelSave) return false;
+            savedFiles[fileName] = bytes;
+            return true;
+          },
         ),
       ),
     );

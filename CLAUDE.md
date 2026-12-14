@@ -24,10 +24,12 @@ Spring Boot backend + React web + Flutter mobil.
   **Faz 6 (Flutter mobil) tamamlandı:** 6a (proje, tema, dio + JWT, oturum, giriş/kayıt + rıza, SSE istemcisi)
   ve 6b (aday ekranları: alt gezinmeli `CandidateHome`, öneriler, ilanlar + PDF başvuru, başvurularım, başvuru detayı
   + yol haritası kartları, geri çekme, mülakat + rapor paylaşımı, profil CV'si) ve 6c (İK ekranları: `RecruiterHome` ilan listesi, ilan ekranı: istatistik + puan dağılımı + puana
-  göre adaylar + ilanı kapatma, aday ekranı: karar + doğrulama soruları + paylaşılan raporlar) tamamlandı, 72 mobil
+  göre adaylar + ilanı kapatma, aday ekranı: karar + doğrulama soruları + paylaşılan raporlar) tamamlandı, 89 mobil
   test geçiyor (2026-12-14). Mobilde de ilan ekranında "Önce CV'mi kontrol et" ile CV kontrolü raporu (`CvCheckScreen`)
-  var; doğrulama soruları mobilde de adaya gösterilmez (İK ekranında gösterilir). İlan oluşturma
-  ve toplu yükleme mobilde yok (spesifikasyon Bölüm 9 kapsamı dışında); web panelinde.
+  var; doğrulama soruları mobilde de adaya gösterilmez (İK ekranında gösterilir). Spesifikasyon
+  Bölüm 9'dan farklı olarak (kullanıcı kararı 2026-12-14) mobil İK'da yeni ilan + ilan düzenleme (`JobFormScreen`,
+  kurallar `job_validation.dart`, backend `CreateJobRequest` ile aynı) ve aday CV'sini indirme var; toplu yükleme,
+  karşılaştırma ve yetenek havuzu mobilde yok (web panelinde).
 - Fazlar sırayla yapılır. Bir faz bitmeden sonrakine geçme.
 
 ## Ortam
@@ -83,7 +85,9 @@ Spring Boot backend + React web + Flutter mobil.
   sütunda, yoksa örtüşen şeride dokunuş banda gider), veri bileşenleri `lib/ui/data_widgets.dart` (`ScoreRing`,
   `StatusChip`, `SkillChips`, yükleniyor/hata/boş). Uç metotları `ApiClient` uzantıları (`lib/core/api/candidate_api.dart`, `recruiter_api.dart`);
   mülakat raporu parçaları `lib/features/interview/interview_widgets.dart` (aday ve İK ortak);
-  PDF seçimi `PdfPicker` üzerinden (testte sahte).
+  PDF seçimi `PdfPicker`, dosya kaydetme `FileSaver` (file_picker `saveFile`: Android'de "Farklı kaydet", web'de
+  tarayıcı indirmesi) üzerinden (testte sahte). Bayt indiren isteklerde hata gövdesi `ApiException` içinde
+  JSON'a çözülür.
 - Dar ekran testi `test/features/narrow_screen_test.dart` (320 px, yazı ölçeği 1.0 ve 1.3, gömülü yazı tipleri
   yüklenerek): yeni ekran eklenince buraya da eklenmeli. Satırlarda sabit `Row` yerine sığmazsa `Wrap`/`Flexible`.
 - Widget testinde dönen gösterge (analiz sürüyor) varken `pumpAndSettle` bitmez; o adımlarda kareleri elle ilerlet.

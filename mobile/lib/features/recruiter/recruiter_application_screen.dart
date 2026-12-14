@@ -7,6 +7,7 @@ import '../../core/api/api_client.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/api/candidate_api.dart';
 import '../../core/api/recruiter_api.dart';
+import '../../core/files/file_saver.dart';
 import '../../core/models/candidate_models.dart';
 import '../../core/models/recruiter_models.dart';
 import '../../core/sse/live_updates.dart';
@@ -21,8 +22,8 @@ import '../interview/interview_widgets.dart';
 const suspiciousHint =
     'Puan, eşleşen yetkinliklerle orantısız yüksek. CV’yi elle kontrol etmeden karar verme.';
 
-/// İK aday ekranı: analiz özeti, proje doğrulama soruları, adayın paylaştığı mülakat raporları ve karar
-/// (mülakata çağır / reddet; karar sonradan düzeltilebilir).
+/// İK aday ekranı: analiz özeti, proje doğrulama soruları, adayın paylaştığı mülakat raporları, CV'yi indirme
+/// ve karar (mülakata çağır / reddet; karar sonradan düzeltilebilir).
 class RecruiterApplicationScreen extends StatefulWidget {
   const RecruiterApplicationScreen({super.key, required this.applicationId, required this.jobTitle});
 
@@ -40,6 +41,7 @@ class _RecruiterApplicationScreenState extends State<RecruiterApplicationScreen>
   String? _message;
   bool _messageIsError = false;
   bool _busy = false;
+  bool _downloading = false;
   StreamSubscription<SseEvent>? _events;
 
   @override
@@ -112,6 +114,36 @@ class _RecruiterApplicationScreenState extends State<RecruiterApplicationScreen>
     (api) => api.decide(widget.applicationId, decision),
     decision == Decision.shortlist ? 'Aday mülakata çağrıldı.' : 'Başvuru reddedildi.',
   );
+
+  /// Orijinal CV PDF'ini indirir ve kaydetme penceresini açar (Chrome önizlemesinde tarayıcı indirir).
+  /// Başkasının başvurusu backend'de 404'tür; mesaj ekranda gösterilir.
+  Future<void> _downloadCv() async {
+    final api = context.read<ApiClient>();
+    final save = context.read<FileSaver>();
+    setState(() {
+      _downloading = true;
+      _message = null;
+    });
+    try {
+      final cv = await api.downloadCv(widget.applicationId);
+      final saved = await save(fileName: cv.fileName, bytes: cv.bytes);
+      if (mounted && saved) {
+        setState(() {
+          _message = 'CV kaydedildi (${cv.fileName}).';
+          _messageIsError = false;
+        });
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _message = error is ApiException ? error.message : 'CV kaydedilemedi. Lütfen tekrar dene.';
+          _messageIsError = true;
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _downloading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -186,6 +218,17 @@ class _RecruiterApplicationScreenState extends State<RecruiterApplicationScreen>
         if (_message != null) MessageBanner(_message!, isError: _messageIsError),
         if (detail.suspiciousScore) const MessageBanner(suspiciousHint),
         ..._statusSection(detail),
+        Panel(
+          title: 'CV',
+          description: 'Adayın yüklediği orijinal PDF.',
+          child: OutlinedButton.icon(
+            onPressed: _downloading ? null : _downloadCv,
+            icon: _downloading
+                ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.download_outlined),
+            label: Text(_downloading ? 'İndiriliyor' : 'CV’yi indir'),
+          ),
+        ),
         if (detail.aiMatchScore != null) ..._analysis(detail),
         for (final report in _reports) _ReportPanel(session: report),
       ],

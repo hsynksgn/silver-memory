@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/api/recruiter_api.dart';
+import '../../core/models/candidate_models.dart';
 import '../../core/models/recruiter_models.dart';
 import '../../core/sse/live_updates.dart';
 import '../../core/sse/sse_event.dart';
@@ -12,10 +13,11 @@ import '../../ui/data_widgets.dart';
 import '../../ui/page_frame.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
+import 'job_form_screen.dart';
 import 'recruiter_job_screen.dart';
 
-/// İK ana ekranı: kendi ilanları, yayın durumu ve başvuru sayıları. İlan oluşturma ve toplu CV yükleme web
-/// panelindedir (spesifikasyon Bölüm 9: mobil İK deneyimi istatistik, aday özeti, karar ve ilan kapatma).
+/// İK ana ekranı: kendi ilanları, yayın durumu ve başvuru sayıları; "Yeni ilan" ile ilan oluşturulur.
+/// Toplu CV yükleme, karşılaştırma ve yetenek havuzu web panelindedir (kullanıcı kararı 2026-12-14).
 /// Bir analiz veya toplu yükleme bitince liste kendiliğinden yenilenir.
 class RecruiterHome extends StatefulWidget {
   const RecruiterHome({super.key});
@@ -83,6 +85,16 @@ class _RecruiterHomeState extends State<RecruiterHome> {
     if (mounted) _load(reset: true);
   }
 
+  /// Yeni ilan formu; ilan yayınlanınca doğrudan ilan ekranı açılır (web'deki gibi).
+  Future<void> _create() async {
+    final navigator = Navigator.of(context);
+    final job = await navigator.push<Job>(MaterialPageRoute(builder: (_) => const JobFormScreen()));
+    if (job == null || !mounted) return;
+    _load(reset: true);
+    await navigator.push(MaterialPageRoute<void>(builder: (_) => RecruiterJobScreen(initialJob: job)));
+    if (mounted) _load(reset: true);
+  }
+
   @override
   Widget build(BuildContext context) {
     final open = _jobs.where((item) => item.job.active).length;
@@ -92,6 +104,11 @@ class _RecruiterHomeState extends State<RecruiterHome> {
           ? '$open yayında, ${_jobs.length - open} kapalı ilan'
           : 'İstatistikler ve en yüksek puanlı adaylar.',
       onRefresh: () => _load(reset: true),
+      bottomBar: FilledButton.icon(
+        onPressed: _create,
+        icon: const Icon(Icons.add),
+        label: const Text('Yeni ilan'),
+      ),
       children: [
         if (!_loadedOnce && _error == null)
           const Panel(child: LoadingView(label: 'İlanlar yükleniyor'))
@@ -104,8 +121,7 @@ class _RecruiterHomeState extends State<RecruiterHome> {
             child: EmptyView(
               icon: Icons.work_outline,
               title: 'Henüz ilanın yok',
-              message:
-                  'İlanları web panelinden oluşturabilirsin; burada istatistiklerini ve adaylarını görürsün.',
+              message: '"Yeni ilan" ile ilk ilanını yayınla; istatistiklerini ve adaylarını burada görürsün.',
             ),
           )
         else ...[

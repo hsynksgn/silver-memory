@@ -135,5 +135,46 @@ void main() {
       await scrollToEnd(tester);
       await app.dispose(tester);
     });
+
+    testWidgets('İK ilan formu 320 px genişlikte taşmaz (yazı ölçeği $textScale)', (tester) async {
+      narrowScreen(tester, textScale);
+      final job = jobJson(
+        title: _longTitle,
+        skills: ['Apache Kafka', 'Kubernetes', 'Dağıtık sistemler ve veri hatları', 'PostgreSQL'],
+      );
+      final routes = Routes()
+        ..on(
+          'GET /jobs/mine',
+          FakeReply(
+            200,
+            pageJson([
+              {...recruiterJobJson(), 'job': job},
+            ]),
+          ),
+        )
+        ..on('GET /jobs/1', FakeReply(200, {...job, 'description': 'Uzun ilan metni. ' * 60}))
+        ..on('GET /jobs/1/stats', FakeReply(200, statsJson()))
+        ..on('GET /applications', FakeReply(200, pageJson([])));
+      final app = TestApp(handler: routes.handle);
+      await app.pump(tester);
+      await app.signInDirectly(tester, role: 'RECRUITER');
+
+      // Yeni ilan: boş gönderim her alanın altına hata yazar
+      await tap(tester, find.text('Yeni ilan'));
+      await tester.enterText(find.widgetWithText(TextField, 'En az deneyim (yıl)'), '');
+      await tap(tester, find.text('İlanı yayınla'));
+      await scrollToEnd(tester);
+      await tap(tester, find.byTooltip('Geri'));
+      await tap(tester, find.text('Çık'));
+
+      // İlan bilgileri ve düzenleme formu (uzun başlık, uzun yetkinlikler)
+      await tap(tester, find.text(_longTitle));
+      await scrollToEnd(tester);
+      await tap(tester, find.text('Devamını göster'));
+      await scrollToEnd(tester);
+      await tap(tester, find.text('İlanı düzenle'));
+      await scrollToEnd(tester);
+      await app.dispose(tester);
+    });
   }
 }

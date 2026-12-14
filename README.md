@@ -12,7 +12,7 @@ Spring Boot 4.1 (Java 21) + PostgreSQL 16/pgvector + Google Gemini · React (web
 | 3 | Güvenlik (JWT, sahiplik, rate limit) ve sistem yapılandırması | ✅ Tamamlandı |
 | 4 | AI motoru, adaptif mülakat, SSE, KVKK, REST API | ✅ Tamamlandı (4a: PDF, PII maskeleme, Gemini, embedding; 4b: async analiz, toplu yükleme, SSE, temel servisler; 4c: adaptif mülakat, KVKK veri hakları; 4d: REST controller'lar, SSE uçları, demo veri) |
 | 5 | React web uygulaması | ✅ Tamamlandı (5a ✅: altyapı, giriş/kayıt, oturum, canlı bildirim; 5b ✅: İK paneli (ilanlar, toplu CV yükleme ve canlı ilerleme, karşılaştırma matrisi, yetenek havuzu, başvuru detayı); 5c ✅: aday paneli (sana özel ilanlar, başvuru, başvurularım, 4 haftalık yol haritası, canlı mülakat simülatörü, CV kontrolü + ATS raporu (ilan sayfasından ve `/aday/cv-kontrolu`), ayarlar/verilerim); mavi-beyaz yeniden tasarım ✅ (sayfa bantları, puan halkaları, grafikler); 5d ✅: web Docker imajı + Nginx (/api proxy, SSE, güvenlik header'ları), Swagger üretimde kapalı, proxy arkasında gerçek istemci IP'si, uçtan uca duman testi) |
-| 6 | Flutter mobil uygulaması | ✅ Tamamlandı (6a ✅: proje, mavi-beyaz tema, dio + JWT, güvenli oturum deposu, giriş/kayıt + rıza, SSE istemcisi; 6b ✅: aday ekranları — öneriler, ilan arama, PDF ile başvuru, başvurularım, analiz ve 4 haftalık yol haritası kartları, geri çekme, mülakat ve rapor paylaşımı, profil CV'si, ilan ekranından "Önce CV'mi kontrol et" ile CV kontrolü raporu; 6c ✅: İK ekranları — ilanlar, istatistikler ve puan dağılımı, puana göre adaylar, mülakata çağırma/reddetme, paylaşılan mülakat raporları, ilanı kapatma) |
+| 6 | Flutter mobil uygulaması | ✅ Tamamlandı (6a ✅: proje, mavi-beyaz tema, dio + JWT, güvenli oturum deposu, giriş/kayıt + rıza, SSE istemcisi; 6b ✅: aday ekranları — öneriler, ilan arama, PDF ile başvuru, başvurularım, analiz ve 4 haftalık yol haritası kartları, geri çekme, mülakat ve rapor paylaşımı, profil CV'si, ilan ekranından "Önce CV'mi kontrol et" ile CV kontrolü raporu; 6c ✅: İK ekranları — ilanlar, istatistikler ve puan dağılımı, puana göre adaylar, mülakata çağırma/reddetme, paylaşılan mülakat raporları, ilanı kapatma; sonradan eklenen: yeni ilan, ilan düzenleme, aday CV'sini indirme) |
 
 ## Klasör yapısı
 
@@ -193,7 +193,10 @@ flutter run -d web-server --web-port 5180 --dart-define=API_BASE_URL=http://loca
   dosyayla başvurulabilir. Ayrıntı: aşağıdaki "CV kontrolü ve ATS raporu" bölümü.
 - İK ekranları: **İlanların** listesi → ilan ekranı (istatistikler, puan dağılımı, puana göre aday listesi ve durum
   süzgeci, ilanı kapatma/yeniden yayına alma) → aday ekranı (analiz, proje doğrulama soruları, adayın paylaştığı
-  mülakat raporları, mülakata çağır/reddet). İlan oluşturma ve toplu CV yükleme web panelindedir.
+  mülakat raporları, mülakata çağır/reddet, **CV'yi indir**). **Yeni ilan** (listenin altındaki düğme) ve ilan
+  ekranındaki **İlan bilgileri** panelinden **ilanı düzenle**; form web'dekiyle aynı alan ve kurallara sahiptir.
+  İndirilen CV Android'de sistemin "Farklı kaydet" penceresiyle (ör. İndirilenler) kaydedilir, Chrome önizlemesinde
+  tarayıcı indirir. Toplu CV yükleme, aday karşılaştırma ve yetenek havuzu yalnızca web panelindedir.
 - Hata ayıklama derlemesi emülatörden şifresiz HTTP'ye izin verir; sürüm derlemesinde backend HTTPS ile verilmelidir.
 - Yazı tipleri (Bricolage Grotesque, Public Sans) `mobile/assets/fonts` içinde uygulamaya gömülüdür; çalışırken
   internetten indirilmez. Lisansları (SIL OFL) uygulamanın lisans ekranında görünür.
@@ -266,7 +269,7 @@ eşiği dahil; `REQUIRE_DB_TESTS=true` ile veritabanı testleri atlanamaz), web 
 mobil (`dart format`, `flutter analyze`, `flutter test`). AI çağrıları testlerde sahte olduğu için gizli anahtar
 gerekmez. Kapsam raporu çalıştırmanın "Artifacts" bölümünden indirilebilir.
 
-Son ölçüm (2026-12-14): **72 mobil test**, hepsi geçiyor. Dar ekran testi (`test/features/narrow_screen_test.dart`) 320 px genişlik ve %130 yazı boyutunda gerçek yazı tipleriyle taşma arar.
+Son ölçüm (2026-12-14): **89 mobil test**, hepsi geçiyor. Dar ekran testi (`test/features/narrow_screen_test.dart`) 320 px genişlik ve %130 yazı boyutunda gerçek yazı tipleriyle taşma arar.
 
 ## CV kontrolü ve ATS raporu
 

@@ -1,6 +1,9 @@
+import 'package:dio/dio.dart';
+
 import '../models/candidate_models.dart';
 import '../models/recruiter_models.dart';
 import 'api_client.dart';
+import 'api_exception.dart';
 
 /// İK uçları (backend: JobPostingController, ApplicationController, InterviewController).
 /// Sahiplik backend'de denetlenir; başka İK'nın ilanı veya başvurusu 404 döner.
@@ -24,6 +27,32 @@ extension RecruiterApi on ApiClient {
     (data) => Job.fromJson(_map(data)),
   );
 
+  /// Yeni ilan; yayında olarak oluşturulur.
+  Future<Job> createJob(JobInput input) =>
+      send((dio) => dio.post('/jobs', data: input.toJson()), (data) => Job.fromJson(_map(data)));
+
+  /// İlanı günceller (PUT: tüm alanlar yeniden gönderilir). Yeni başvurular güncel yetkinliklere göre puanlanır.
+  Future<Job> updateJob(int jobId, JobInput input) =>
+      send((dio) => dio.put('/jobs/$jobId', data: input.toJson()), (data) => Job.fromJson(_map(data)));
+
+  /// Başvurunun orijinal CV PDF'i. Yalnızca kendi ilanındaki başvuru indirilebilir; başkasınınki 404 döner.
+  /// Dosya adı backend'in `Content-Disposition` başlığından okunur, yoksa `cv-<id>.pdf`.
+  Future<CvDownload> downloadCv(int applicationId) async {
+    try {
+      final response = await dio.get<List<int>>(
+        '/applications/$applicationId/cv',
+        options: Options(responseType: ResponseType.bytes),
+      );
+      return CvDownload(
+        fileName:
+            fileNameFromDisposition(response.headers.value('content-disposition')) ?? 'cv-$applicationId.pdf',
+        bytes: response.data ?? const [],
+      );
+    } catch (error) {
+      throw ApiException.from(error);
+    }
+  }
+
   /// İlanın başvuruları, yüksek puan önce. [status] verilirse yalnızca o durumdakiler.
   Future<PageResult<Application>> jobApplications(int jobId, {ApplicationStatus? status, int page = 0}) =>
       send(
@@ -45,4 +74,23 @@ extension RecruiterApi on ApiClient {
     (dio) => dio.patch('/applications/$applicationId/status', data: {'status': decision.status.json}),
     (data) => Application.fromJson(_map(data)),
   );
+}
+
+/// `Content-Disposition` başlığındaki dosya adı. Türkçe karakterli ad RFC 5987 biçiminde (`filename*=UTF-8''...`)
+/// gelir ve önceliklidir; yoksa düz `filename="..."` okunur. Yol ayırıcıları atılır (ad cihazda dosya adı olur).
+String? fileNameFromDisposition(String? header) {
+  if (header == null) return null;
+  String? name;
+  final encoded = RegExp(r"filename\*\s*=\s*UTF-8''([^;]+)", caseSensitive: false).firstMatch(header);
+  if (encoded != null) {
+    try {
+      name = Uri.decodeComponent(encoded.group(1)!.trim());
+    } catch (_) {
+      // Bozuk yüzde kodlaması veya UTF-8: düz ada (ya da varsayılana) düşülür
+      name = null;
+    }
+  }
+  name ??= RegExp(r'filename\s*=\s*"?([^";]+)"?', caseSensitive: false).firstMatch(header)?.group(1)?.trim();
+  final safe = name?.split(RegExp(r'[/\\]')).last.trim();
+  return safe == null || safe.isEmpty ? null : safe;
 }

@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'core/api/api_client.dart';
+import 'core/files/file_saver.dart';
 import 'core/files/pdf_picker.dart';
 import 'core/models/user.dart';
 import 'core/session/key_value_store.dart';
@@ -22,6 +23,7 @@ class AppDependencies {
     required this.live,
     required this.store,
     this.pickPdf = pickPdfWithFilePicker,
+    this.saveFile = savePdfWithFilePicker,
   });
 
   final SessionController session;
@@ -33,6 +35,9 @@ class AppDependencies {
 
   /// PDF seçici (testlerde sahte).
   final PdfPicker pickPdf;
+
+  /// Dosya kaydedici (İK'nın indirdiği CV; testlerde sahte).
+  final FileSaver saveFile;
 }
 
 /// Kök bileşen: bağımlılıkları sağlar ve oturum durumuna göre giriş ya da rol ekranını gösterir.
@@ -49,6 +54,7 @@ class AiHireApp extends StatelessWidget {
         Provider<ApiClient>.value(value: dependencies.api),
         ChangeNotifierProvider<LiveUpdates>.value(value: dependencies.live),
         Provider<PdfPicker>.value(value: dependencies.pickPdf),
+        Provider<FileSaver>.value(value: dependencies.saveFile),
         Provider<RoadmapProgressStore>.value(value: RoadmapProgressStore(dependencies.store)),
       ],
       child: MaterialApp(

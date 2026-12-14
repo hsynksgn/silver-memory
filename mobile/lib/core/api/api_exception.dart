@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 
 /// Ağ hatası veya yanıt alınamaması durumunda gösterilen mesaj.
@@ -38,7 +40,7 @@ class ApiException implements Exception {
       // Bağlantı kurulamadı, zaman aşımı vb.: sunucudan hiç yanıt yok
       return const ApiException(message: networkErrorMessage);
     }
-    final data = response.data;
+    final data = _decodeBytes(response.data);
     if (data is Map && data['code'] is String && data['message'] is String) {
       final fieldErrors = (data['fieldErrors'] as List? ?? const [])
           .whereType<Map>()
@@ -57,6 +59,17 @@ class ApiException implements Exception {
       message: status >= 500 ? serverUnavailableMessage : _unknownErrorMessage,
       status: response.statusCode,
     );
+  }
+
+  /// Dosya indirme isteklerinde (`ResponseType.bytes`) hata gövdesi de bayt gelir; standart JSON gövdesi
+  /// okunabilsin diye çözülür. JSON değilse (ör. proxy'nin HTML sayfası) olduğu gibi bırakılır.
+  static Object? _decodeBytes(Object? data) {
+    if (data is! List<int>) return data;
+    try {
+      return jsonDecode(utf8.decode(data));
+    } on FormatException {
+      return data;
+    }
   }
 
   /// Alan adına göre ilk hata mesajı; formlar mesajı ilgili alanın altında gösterir.

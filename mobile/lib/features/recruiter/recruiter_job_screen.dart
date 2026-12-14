@@ -15,6 +15,7 @@ import '../../ui/data_widgets.dart';
 import '../../ui/page_frame.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
+import 'job_form_screen.dart';
 import 'recruiter_application_screen.dart';
 import 'recruiter_home.dart';
 
@@ -31,8 +32,8 @@ enum _Filter {
   final ApplicationStatus? status;
 }
 
-/// İK ilan ekranı: istatistikler (ortalama puan, durumlar, puan dağılımı), yüksek puanlı adaylar ve ilanı
-/// kapatma / yeniden yayına alma. İlana ait bir analiz bitince ekran kendiliğinden yenilenir.
+/// İK ilan ekranı: istatistikler (ortalama puan, durumlar, puan dağılımı), yüksek puanlı adaylar, ilan bilgileri
+/// (yetkinlikler, deneyim, ilan metni) ve düzenleme, ilanı kapatma / yeniden yayına alma. İlana ait bir analiz bitince ekran kendiliğinden yenilenir.
 class RecruiterJobScreen extends StatefulWidget {
   const RecruiterJobScreen({super.key, required this.initialJob});
 
@@ -163,6 +164,13 @@ class _RecruiterJobScreenState extends State<RecruiterJobScreen> {
     }
   }
 
+  Future<void> _edit() async {
+    final saved = await Navigator.of(
+      context,
+    ).push<Job>(MaterialPageRoute(builder: (_) => JobFormScreen(job: _job)));
+    if (saved != null && mounted) setState(() => _job = saved);
+  }
+
   Future<void> _open(Application application) async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -185,7 +193,12 @@ class _RecruiterJobScreenState extends State<RecruiterJobScreen> {
         icon: Icon(_job.active ? Icons.lock_outline : Icons.public),
         label: Text(_job.active ? 'İlanı kapat' : 'Yeniden yayına al'),
       ),
-      children: [if (_actionError != null) MessageBanner(_actionError!), _statsPanel(), _candidatesPanel()],
+      children: [
+        if (_actionError != null) MessageBanner(_actionError!),
+        _statsPanel(),
+        _candidatesPanel(),
+        JobDetailsPanel(job: _job, onEdit: _edit),
+      ],
     );
   }
 
@@ -463,6 +476,71 @@ class SuspiciousTag extends StatelessWidget {
           style: TextStyle(color: AppColors.danger, fontSize: 12, fontWeight: FontWeight.w700),
         ),
       ],
+    );
+  }
+}
+
+/// İlan bilgileri: aranan yetkinlikler, en az deneyim ve ilan metni (uzun metin önce kısaltılmış gösterilir).
+class JobDetailsPanel extends StatefulWidget {
+  const JobDetailsPanel({super.key, required this.job, required this.onEdit});
+
+  final Job job;
+  final VoidCallback onEdit;
+
+  @override
+  State<JobDetailsPanel> createState() => _JobDetailsPanelState();
+}
+
+class _JobDetailsPanelState extends State<JobDetailsPanel> {
+  /// Bu uzunluğu aşan ilan metni "Devamını göster" ile açılır.
+  static const _previewLength = 400;
+
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final job = widget.job;
+    final long = job.description.length > _previewLength;
+    final years = job.minExperienceYears;
+    return Panel(
+      title: 'İlan bilgileri',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Aranan yetkinlikler', style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          SkillChips(job.requiredSkills),
+          const SizedBox(height: 14),
+          Text(
+            years == 0 ? 'Deneyim şartı yok' : 'En az $years yıl deneyim',
+            style: textTheme.bodyMedium?.copyWith(color: AppColors.inkSoft),
+          ),
+          const SizedBox(height: 14),
+          Text('İlan metni', style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 6),
+          Text(
+            long && !_expanded
+                ? '${job.description.substring(0, _previewLength).trimRight()}…'
+                : job.description,
+            style: textTheme.bodyMedium,
+          ),
+          if (long)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: () => setState(() => _expanded = !_expanded),
+                child: Text(_expanded ? 'Daha az göster' : 'Devamını göster'),
+              ),
+            ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: widget.onEdit,
+            icon: const Icon(Icons.edit_outlined),
+            label: const Text('İlanı düzenle'),
+          ),
+        ],
+      ),
     );
   }
 }

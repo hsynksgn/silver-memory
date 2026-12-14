@@ -74,3 +74,39 @@ enum Decision {
     _ => const [],
   };
 }
+
+/// Yeni ilan veya ilan güncelleme isteği (backend: `CreateJobRequest`, `UpdateJobRequest`; ikisinin kuralları
+/// aynıdır). Metinler gönderilmeden önce kırpılır.
+class JobInput {
+  const JobInput({
+    required this.title,
+    required this.companyName,
+    required this.description,
+    required this.requiredSkills,
+    required this.minExperienceYears,
+  });
+
+  final String title;
+  final String companyName;
+  final String description;
+  final List<String> requiredSkills;
+
+  /// Alan boşsa veya tam sayı değilse null (doğrulama "girilmelidir" der).
+  final int? minExperienceYears;
+
+  Map<String, dynamic> toJson() => {
+    'title': title.trim(),
+    'companyName': companyName.trim(),
+    'description': description.trim(),
+    'requiredSkills': requiredSkills,
+    'minExperienceYears': minExperienceYears,
+  };
+}
+
+/// İndirilen CV: dosya adı backend'in `Content-Disposition` başlığından gelir.
+class CvDownload {
+  const CvDownload({required this.fileName, required this.bytes});
+
+  final String fileName;
+  final List<int> bytes;
+}
