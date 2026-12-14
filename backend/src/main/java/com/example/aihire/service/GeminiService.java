@@ -94,7 +94,8 @@ public class GeminiService {
      * @param operation {@code CV_ANALYSIS} (başvuru / toplu yükleme) veya {@code QUICK_ANALYSIS}
      */
     public AiAnalysisResult analyze(String maskedCv, JobContext job, AiOperation operation) {
-        return execute(operation,
+        // Başvuru ve toplu yükleme analizi arka planda koşar: bekleyen istemci yok, süre sınırı gerekmez
+        return execute(operation, AiDeadline.none(),
                 () -> mock.analyze(maskedCv, job),
                 promptBuilder.analysis(maskedCv, job),
                 AiResponseSchemas.analysis(),
@@ -107,7 +108,7 @@ public class GeminiService {
      * burada değil, sunucuda hesaplanır). Çağrı {@code ai_call_logs}'ta {@code QUICK_ANALYSIS} olarak kaydedilir.
      */
     public CvCheckAiResult cvCheck(String maskedCv, JobContext job) {
-        return execute(AiOperation.QUICK_ANALYSIS,
+        return execute(AiOperation.QUICK_ANALYSIS, AiDeadline.forUserRequest(properties),
                 () -> mock.cvCheck(maskedCv, job),
                 promptBuilder.cvCheck(maskedCv, job),
                 AiResponseSchemas.cvCheck(),
@@ -117,7 +118,7 @@ public class GeminiService {
 
     /** Mülakatın ilk sorusu. */
     public InterviewQuestionResult firstQuestion(String maskedCv, JobContext job, DifficultyLevel difficulty) {
-        return execute(AiOperation.INTERVIEW_QUESTION,
+        return execute(AiOperation.INTERVIEW_QUESTION, AiDeadline.forUserRequest(properties),
                 () -> mock.firstQuestion(maskedCv, job, difficulty),
                 promptBuilder.firstQuestion(maskedCv, job, difficulty),
                 AiResponseSchemas.question(),
@@ -130,7 +131,7 @@ public class GeminiService {
                                                     DifficultyLevel difficulty, String question, String answer,
                                                     List<PreviousTurn> previousTurns) {
         boolean lastTurn = turnNumber >= totalTurns;
-        return execute(AiOperation.INTERVIEW_EVALUATION,
+        return execute(AiOperation.INTERVIEW_EVALUATION, AiDeadline.forUserRequest(properties),
                 () -> mock.evaluate(maskedCv, job, turnNumber, totalTurns, difficulty, question, answer),
                 promptBuilder.evaluation(maskedCv, job, turnNumber, totalTurns, difficulty, question, answer, previousTurns),
                 AiResponseSchemas.evaluation(),
@@ -142,7 +143,10 @@ public class GeminiService {
     // Ortak çalıştırma
     // =====================================================================
 
-    private <T> T execute(AiOperation operation, Supplier<T> mockResult, Prompt prompt, Map<String, Object> schema,
+    /**
+     * @param deadline kullanıcının beklediği işlemlerde toplam süre sınırı; arka plan işlerinde {@link AiDeadline#none()}
+     */
+    private <T> T execute(AiOperation operation, AiDeadline deadline, Supplier<T> mockResult, Prompt prompt, Map<String, Object> schema,
                           Class<T> type, Consumer<T> validation) {
         if (mockEnabled) {
             T result = mockResult.get();
@@ -153,9 +157,10 @@ public class GeminiService {
         // Ayrıştırma veya doğrulama hatasında istek bir kez daha gönderilir (Bölüm 6.2)
         for (int attempt = 1; ; attempt++) {
             try {
-                return callOnce(operation, body, type, validation);
+                return callOnce(operation, body, type, validation, deadline);
             } catch (AiResponseValidationException e) {
-                if (attempt >= 2) {
+                // Tekrara süre kalmadıysa asıl hata (geçersiz yanıt) bildirilir; boş bir çağrı da loglanmaz
+                if (attempt >= 2 || !deadline.hasTimeForAttempt()) {
                     throw e;
                 }
                 log.warn("Geçersiz AI yanıtı ({}), istek bir kez tekrarlanıyor: {}", operation, e.getMessage());
@@ -167,8 +172,9 @@ public class GeminiService {
      * Tek çağrı. Ayrıştırma ve doğrulama da burada yapılır ki {@code ai_call_logs.success} yalnızca
      * kullanılabilir bir yanıt geldiğinde {@code true} olsun; böylece modelin geçersiz yanıt oranı izlenebilir.
      */
-    private <T> T callOnce(AiOperation operation, Map<String, Object> body, Class<T> type, Consumer<T> validation) {
-        CallStats stats = new CallStats();
+    private <T> T callOnce(AiOperation operation, Map<String, Object> body, Class<T> type, Consumer<T> validation,
+                           AiDeadline deadline) {
+        CallStats stats = new CallStats(deadline);
         long start = System.nanoTime();
         boolean success = false;
         Integer promptTokens = null;

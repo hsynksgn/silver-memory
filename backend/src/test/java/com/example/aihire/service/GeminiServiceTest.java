@@ -2,6 +2,7 @@ package com.example.aihire.service;
 
 import com.example.aihire.support.TestPdfs;
 import com.example.aihire.dto.response.CvCheckAiResult;
+import com.example.aihire.config.GeminiProperties;
 import com.example.aihire.config.RestClientConfig;
 import com.example.aihire.dto.response.AiAnalysisResult;
 import com.example.aihire.enums.AiOperation;
@@ -193,6 +194,42 @@ class GeminiServiceTest {
         verify(callLogger).record(eq(AiOperation.QUICK_ANALYSIS), any(), any(), any(), anyLong(), eq(false), any());
         verify(callLogger).record(eq(AiOperation.QUICK_ANALYSIS), any(), any(), any(), anyLong(), eq(true), any());
         server.verify();
+    }
+
+    @Test
+    @DisplayName("Kullanıcının beklediği çağrıda süre yetmiyorsa geçersiz yanıt tekrarlanmaz, hata hemen döner")
+    void kullaniciIstegindeSureYetmezseTekrarlanmaz() {
+        // Toplam sınır = bir denemenin en kötü süresi (5 + 60 sn): ilk deneme yapılır, ikincisine yer kalmaz
+        GeminiService tight = serviceWithSyncDeadline(Duration.ofSeconds(65));
+        server.expect(ExpectedCount.once(), requestTo(URL))
+                .andRespond(withSuccess(wrapText("{bozuk"), MediaType.APPLICATION_JSON));
+
+        assertThatThrownBy(() -> tight.cvCheck(TestPdfs.SAMPLE_CV, AiTestData.javaJob()))
+                .isInstanceOf(AiResponseValidationException.class);
+        server.verify();
+    }
+
+    @Test
+    @DisplayName("Arka plan analizi süre sınırına tabi değildir; geçersiz yanıt yine bir kez tekrarlanır")
+    void arkaPlanAnaliziSureSinirinaTabiDegil() {
+        GeminiService tight = serviceWithSyncDeadline(Duration.ofSeconds(65));
+        server.expect(ExpectedCount.times(2), requestTo(URL))
+                .andRespond(withSuccess(wrapText("{bozuk"), MediaType.APPLICATION_JSON));
+
+        assertThatThrownBy(() -> tight.analyze("cv", AiTestData.javaJob(), AiOperation.CV_ANALYSIS))
+                .isInstanceOf(AiResponseValidationException.class);
+        server.verify();
+    }
+
+    /** Aynı sahte sunucuya bağlı, kullanıcı isteği süre sınırı verilen servis. */
+    private GeminiService serviceWithSyncDeadline(Duration syncDeadline) {
+        GeminiProperties base = gemini("anahtar", "test-model");
+        GeminiProperties props = new GeminiProperties(base.api(), base.model(), base.embedding(), base.temperature(),
+                base.connectTimeout(), base.readTimeout(), base.maxConcurrency(), syncDeadline);
+        RestClient.Builder builder = RestClientConfig.geminiRestClientBuilder(props);
+        server = MockRestServiceServer.bindTo(builder).build();
+        return new GeminiService(new GeminiClient(builder.build()), new PromptBuilder(app(Duration.ofSeconds(60))),
+                new AiResponseValidator(), callLogger, new MockAiResponder(), props, ai(false), jsonMapper);
     }
 
     private String geminiResponse(Object result) {

@@ -92,6 +92,8 @@ void main() {
     await tap(tester, find.widgetWithText(FilledButton, 'CV yükle (PDF)'));
 
     final upload = requests('POST', '/users/me/cv').single;
+    // Backend yanıttan önce CV'yi yapay zekâyla vektöre çevirir: süre sınırı 120 sn, istemci 150 sn bekler
+    expect(upload.receiveTimeout, const Duration(seconds: 150));
     expect(upload.data, isA<FormData>());
     expect((upload.data as FormData).files.single.value.filename, 'cv.pdf');
     expect(find.textContaining('Profil CV’n güncellendi'), findsOneWidget);

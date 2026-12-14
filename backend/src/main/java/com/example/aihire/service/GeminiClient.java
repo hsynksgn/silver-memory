@@ -19,6 +19,8 @@ import java.util.Map;
  *       aynı anda yeniden denenip servisi tekrar boğmasın.</li>
  *   <li>{@code @ConcurrencyLimit}: sınıf düzeyinde; bu bean üzerinden aynı anda en fazla
  *       {@code gemini.max-concurrency} çağrı yapılır, fazlası sırasını bekler (ücretsiz katman limitleri).</li>
+ *   <li>{@link AiDeadline}: kullanıcının beklediği çağrılarda yeni deneme yalnızca toplam süre sınırına
+ *       sığıyorsa başlar ({@link CallStats#deadline()}).</li>
  * </ul>
  * Hata dönüştürme, yanıt ayrıştırma ve loglama bu sınıfta DEĞİL {@link GeminiService}'tedir; çünkü
  * yeniden deneme kararı ham HTTP hatası üzerinden verilmelidir.
@@ -42,6 +44,8 @@ public class GeminiClient {
             maxDelayString = "${gemini.retry.max-delay-ms:8000}",
             jitterString = "${gemini.retry.jitter-ms:500}")
     public GenerateContentResponse generateContent(String model, Map<String, Object> body, CallStats stats) {
+        // Süre sınırı yeniden denemeleri de keser: kalan süre bir denemeye yetmiyorsa hiç başlamaz
+        stats.deadline().ensureTimeForAttempt();
         stats.attempt();
         try {
             GenerateContentResponse response = restClient.post()
@@ -66,6 +70,8 @@ public class GeminiClient {
             maxDelayString = "${gemini.retry.max-delay-ms:8000}",
             jitterString = "${gemini.retry.jitter-ms:500}")
     public EmbedContentResponse embedContent(String model, Map<String, Object> body, CallStats stats) {
+        // Süre sınırı yeniden denemeleri de keser: kalan süre bir denemeye yetmiyorsa hiç başlamaz
+        stats.deadline().ensureTimeForAttempt();
         stats.attempt();
         try {
             EmbedContentResponse response = restClient.post()

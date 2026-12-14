@@ -1,5 +1,5 @@
 import { readBlobError } from './blobError'
-import { api } from './client'
+import { AI_TIMEOUT_MS, api } from './client'
 import type {
   Application,
   ApplicationDetail,
@@ -19,12 +19,6 @@ import type {
  */
 
 export const CANDIDATE_PAGE_SIZE = 20
-
-/**
- * Yapay zekâya senkron giden istekler (mülakat sorusu/değerlendirmesi, CV kontrolü) genel 30 sn sınırını aşabilir:
- * backend Gemini okuma zaman aşımı 60 sn, üstüne yeniden deneme. Kullanıcı bekleme göstergesini görür.
- */
-const AI_TIMEOUT_MS = 150_000
 
 // --- İlanlar ---------------------------------------------------------------
 
@@ -154,7 +148,8 @@ export async function checkCv(
 export async function uploadProfileCv(file: File): Promise<User> {
   const form = new FormData()
   form.append('file', file)
-  const { data } = await api.post<User>('/users/me/cv', form, { timeout: 60_000 })
+  // Yüklemeden sonra backend CV'yi yapay zekâyla vektöre çevirir; yanıt onu bekler
+  const { data } = await api.post<User>('/users/me/cv', form, { timeout: AI_TIMEOUT_MS })
   return data
 }
 

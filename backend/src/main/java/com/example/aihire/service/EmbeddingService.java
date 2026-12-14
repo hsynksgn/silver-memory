@@ -51,17 +51,20 @@ public class EmbeddingService {
         this.mockEnabled = aiProperties.mockEnabled();
     }
 
-    /** Kaydedilecek belge (ilan, CV) için vektör. */
+    /** Kaydedilecek belge (ilan, CV) için vektör. Arka plan işlerinde çağrılır; süre sınırı yoktur. */
     public float[] embedDocument(String text) {
-        return embed(text, TaskType.RETRIEVAL_DOCUMENT);
+        return embed(text, TaskType.RETRIEVAL_DOCUMENT, AiDeadline.none());
     }
 
-    /** Arama sorgusu için vektör. */
+    /**
+     * Arama sorgusu için vektör. Kullanıcının beklediği isteklerde (profil CV'si, yetenek havuzu) çağrıldığı için
+     * yeniden denemeler {@code gemini.sync-deadline} sınırını aşamaz.
+     */
     public float[] embedQuery(String text) {
-        return embed(text, TaskType.RETRIEVAL_QUERY);
+        return embed(text, TaskType.RETRIEVAL_QUERY, AiDeadline.forUserRequest(properties));
     }
 
-    public float[] embed(String text, TaskType taskType) {
+    private float[] embed(String text, TaskType taskType, AiDeadline deadline) {
         if (text == null || text.isBlank()) {
             throw new IllegalArgumentException("Boş metin vektöre çevrilemez");
         }
@@ -77,7 +80,7 @@ public class EmbeddingService {
                 "taskType", taskType.name(),
                 "outputDimensionality", properties.embedding().dimensions());
 
-        CallStats stats = new CallStats();
+        CallStats stats = new CallStats(deadline);
         long start = System.nanoTime();
         boolean success = false;
         try {

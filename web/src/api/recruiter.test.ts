@@ -1,8 +1,8 @@
 import { AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import { afterEach, describe, expect, it } from 'vitest'
-import { api } from './client'
+import { AI_TIMEOUT_MS, api } from './client'
 import { getErrorMessage } from './errors'
-import { downloadCv } from './recruiter'
+import { downloadCv, fetchTalentPool } from './recruiter'
 
 const originalAdapter = api.defaults.adapter
 
@@ -44,5 +44,21 @@ describe('CV indirme', () => {
     const error = await downloadCv(5).catch((e: unknown) => e)
     expect(error).toBeInstanceOf(AxiosError)
     expect(getErrorMessage(error)).not.toContain('html')
+  })
+})
+
+describe('Yetenek havuzu', () => {
+  it('ilan vektörü yapay zekâyla üretildiği için uzun zaman aşımı kullanır', async () => {
+    const requests: InternalAxiosRequestConfig[] = []
+    api.defaults.adapter = async (config: InternalAxiosRequestConfig) => {
+      requests.push(config)
+      return { status: 200, statusText: '', data: [], headers: {}, config }
+    }
+
+    await fetchTalentPool(3, 10)
+
+    expect(requests[0].url).toBe('/jobs/3/matching-candidates')
+    expect(requests[0].params).toEqual({ limit: 10 })
+    expect(requests[0].timeout).toBe(AI_TIMEOUT_MS)
   })
 })

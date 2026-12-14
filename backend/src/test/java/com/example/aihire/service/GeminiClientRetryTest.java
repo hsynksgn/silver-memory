@@ -2,6 +2,7 @@ package com.example.aihire.service;
 
 import com.example.aihire.config.ResilienceConfig;
 import com.example.aihire.config.RestClientConfig;
+import com.example.aihire.exception.AiDeadlineExceededException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -13,6 +14,9 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestClient;
 
+import java.time.Duration;
+import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 
 import static com.example.aihire.support.SecurityTestData.gemini;
@@ -80,6 +84,25 @@ class GeminiClientRetryTest {
             assertThatThrownBy(() -> context.getBean(GeminiClient.class).generateContent("m", Map.of(), stats))
                     .isInstanceOf(HttpServerErrorException.class);
             assertThat(stats.attempts()).isEqualTo(4);
+        });
+        server.verify();
+    }
+
+    @Test
+    @DisplayName("Toplam süre sınırı dolunca geçici hatada bile yeni deneme başlamaz")
+    void stopsRetryingWhenDeadlineIsShort() {
+        server.expect(ExpectedCount.once(), requestTo(URL)).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
+        // Sahte saat sırayla: sınırın kurulduğu an, 2. denemenin kontrolü (40 sn sonra; ilk deneme saate bakmaz).
+        // 100 sn sınır, deneme başına 65 sn: ikinci deneme (kalan 60 sn) sığmaz.
+        Iterator<Long> times = List.of(0L, Duration.ofSeconds(40).toNanos()).iterator();
+        AiDeadline deadline = AiDeadline.after(Duration.ofSeconds(100), Duration.ofSeconds(65), times::next);
+
+        runner.run(context -> {
+            CallStats stats = new CallStats(deadline);
+            assertThatThrownBy(() -> context.getBean(GeminiClient.class).generateContent("m", Map.of(), stats))
+                    .isInstanceOf(AiDeadlineExceededException.class);
+            assertThat(stats.attempts()).isEqualTo(1);
+            assertThat(stats.lastHttpStatus()).isEqualTo(503);
         });
         server.verify();
     }

@@ -51,7 +51,7 @@ public final class SecurityTestData {
                 new GeminiProperties.Api(apiKey, "https://generativelanguage.googleapis.com/v1beta"),
                 model,
                 new GeminiProperties.Embedding("gemini-embedding-001", 768),
-                0.2, Duration.ofSeconds(5), Duration.ofSeconds(60), 4);
+                0.2, Duration.ofSeconds(5), Duration.ofSeconds(60), 4, Duration.ofSeconds(120));
     }
 
     public static AiProperties ai(boolean mock) {

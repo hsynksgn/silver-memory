@@ -1,5 +1,6 @@
 package com.example.aihire.config;
 
+import com.example.aihire.exception.AiDeadlineExceededException;
 import com.example.aihire.exception.ExternalAiException;
 import org.springframework.resilience.retry.MethodRetryPredicate;
 import org.springframework.web.client.HttpStatusCodeException;
@@ -28,6 +29,10 @@ public class TransientAiFailurePredicate implements MethodRetryPredicate {
 
     /** Statik sürüm: retry dışındaki yerlerde (örn. hata mesajı seçimi) de kullanılabilir. */
     public static boolean isTransient(Throwable throwable) {
+        // Süre sınırı doldu: tekrar denemek sınırı aşmak demektir (hata yine de kullanıcıya 503 olarak döner)
+        if (throwable instanceof AiDeadlineExceededException) {
+            return false;
+        }
         if (throwable instanceof ExternalAiException aiException) {
             return aiException.isTemporary();
         }

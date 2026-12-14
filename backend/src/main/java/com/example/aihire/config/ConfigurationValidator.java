@@ -69,6 +69,11 @@ public class ConfigurationValidator {
         }
         requirePositive(errors, "gemini.connect-timeout", gemini.connectTimeout());
         requirePositive(errors, "gemini.read-timeout", gemini.readTimeout());
+        // İlk deneme her zaman yapılır; sınır bir denemeden kısaysa kullanıcı isteği yine de sınırı aşar
+        if (gemini.syncDeadline() == null
+                || gemini.syncDeadline().compareTo(gemini.connectTimeout().plus(gemini.readTimeout())) < 0) {
+            errors.add("gemini.sync-deadline en az connect-timeout + read-timeout kadar olmalı.");
+        }
 
         // ---------- Uygulama ----------
         List<String> origins = app.cors().allowedOrigins();

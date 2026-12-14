@@ -33,8 +33,8 @@ extension CandidateApi on ApiClient {
   /// Liste sayfalarının boyutu (web ile aynı).
   static const pageSize = 20;
 
-  /// Yapay zekâya senkron giden istekler (mülakat sorusu/değerlendirmesi): backend Gemini okuma zaman aşımı 60 sn,
-  /// üstüne yeniden deneme. Genel 60 sn sınırı yetmez.
+  /// Yapay zekâya senkron giden istekler (mülakat sorusu/değerlendirmesi). Zincir: backend toplam süre sınırı
+  /// `gemini.sync-deadline` (120 sn) < bu değer (150 sn) < Nginx (180 sn); kullanıcı Türkçe hata mesajını görür.
   static final _aiOptions = Options(receiveTimeout: const Duration(seconds: 150));
 
   /// Dosya yükleme: yavaş mobil bağlantıda gönderim uzun sürebilir.
@@ -160,12 +160,13 @@ extension CandidateApi on ApiClient {
 
   // --- Profil ----------------------------------------------------------------
 
-  /// Profil CV'si: ilan önerileri bu CV'ye göre hesaplanır.
+  /// Profil CV'si: ilan önerileri bu CV'ye göre hesaplanır. Backend yanıt vermeden önce CV'yi yapay zekâyla
+  /// vektöre çevirdiği için yapay zekâ zaman aşımı kullanılır.
   Future<User> uploadProfileCv(PdfFile file) => send(
     (dio) => dio.post(
       '/users/me/cv',
       data: FormData.fromMap({'file': file.toMultipart()}),
-      options: _uploadOptions,
+      options: _uploadAiOptions,
     ),
     (data) => User.fromJson(_map(data)),
   );

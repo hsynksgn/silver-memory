@@ -9,8 +9,24 @@ package com.example.aihire.service;
  */
 public class CallStats {
 
+    private final AiDeadline deadline;
     private int attempts;
     private Integer lastHttpStatus;
+
+    /** Süre sınırı olmayan (arka plan) çağrı. */
+    public CallStats() {
+        this(AiDeadline.none());
+    }
+
+    /** @param deadline yeniden denemelerin aşamayacağı toplam süre sınırı */
+    public CallStats(AiDeadline deadline) {
+        this.deadline = deadline;
+    }
+
+    /** Denemeler arasında paylaşılan süre sınırı; {@link GeminiClient} her denemeden önce kontrol eder. */
+    public AiDeadline deadline() {
+        return deadline;
+    }
 
     /** Her denemenin başında çağrılır. */
     public void attempt() {
