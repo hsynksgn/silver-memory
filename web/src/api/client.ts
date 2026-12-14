@@ -8,6 +8,13 @@ import { readSession } from './session'
  */
 export const api = axios.create({ baseURL: '/api', timeout: 30_000 })
 
+/**
+ * Yapay zekâ çağrısı bekleyen istekler (CV kontrolü, mülakat, profil CV'si, yetenek havuzu) için zaman aşımı.
+ * Zincir: backend toplam süre sınırı `gemini.sync-deadline` (120 sn) < bu değer (150 sn) < Nginx (180 sn);
+ * böylece Gemini yavaşladığında kullanıcı genel zaman aşımı yerine backend'in Türkçe hata mesajını görür.
+ */
+export const AI_TIMEOUT_MS = 150_000
+
 /** Oturum düşürüldüğünde (401) AuthProvider'ı haberdar etmek için dinleyiciler. */
 type UnauthorizedListener = () => void
 const unauthorizedListeners = new Set<UnauthorizedListener>()

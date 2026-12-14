@@ -234,7 +234,7 @@ TEST_DB_URL=jdbc:postgresql://localhost:5432/ai_hire_test \
 TEST_DB_USERNAME=postgres TEST_DB_PASSWORD=postgres ./mvnw test
 ```
 
-Son ölçüm (2026-12-14): **319 backend testi**, hepsi geçiyor (`.\mvnw.cmd verify`, Docker açıkken 0 atlanan).
+Son ölçüm (2026-12-14): **327 backend testi**, hepsi geçiyor (`.\mvnw.cmd verify`, Docker açıkken 0 atlanan).
 
 Test kapsamı (JaCoCo): `.\mvnw.cmd verify` testleri çalıştırır, `backend/target/site/jacoco/index.html` raporunu
 üretir ve servis katmanının satır kapsamı %70'in altındaysa başarısız olur (spesifikasyon Bölüm 11). Şu an servis
@@ -249,7 +249,7 @@ npm run lint      # ESLint
 npm run build     # TypeScript kontrolü + üretim derlemesi
 ```
 
-Son ölçüm (2026-12-14): **125 web testi**, hepsi geçiyor.
+Son ölçüm (2026-12-14): **127 web testi**, hepsi geçiyor.
 
 Mobil testler (birim + widget; ağ ve SSE sahte, backend gerekmez):
 

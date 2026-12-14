@@ -16,6 +16,9 @@ import java.time.Duration;
  * @param connectTimeout bağlantı kurma zaman aşımı
  * @param readTimeout    yanıt bekleme zaman aşımı
  * @param maxConcurrency aynı anda yapılabilecek en fazla Gemini çağrısı
+ * @param syncDeadline   kullanıcının yanıtı beklediği işlemlerde (CV kontrolü, mülakat, profil CV'si, havuz) tüm
+ *                       denemelerin toplam süresi; web/mobil istemcinin 150 sn ve Nginx'in 180 sn sınırından kısa
+ *                       olmalı ki kullanıcı genel zaman aşımı yerine Türkçe hata mesajı görsün
  */
 @ConfigurationProperties(prefix = "gemini")
 public record GeminiProperties(
@@ -25,7 +28,8 @@ public record GeminiProperties(
         @DefaultValue("0.2") double temperature,
         @DefaultValue("5s") Duration connectTimeout,
         @DefaultValue("60s") Duration readTimeout,
-        @DefaultValue("4") int maxConcurrency
+        @DefaultValue("4") int maxConcurrency,
+        @DefaultValue("120s") Duration syncDeadline
 ) {
 
     /**

@@ -11,11 +11,11 @@ Spring Boot backend + React web + Flutter mobil.
   prompt, GeminiService, EmbeddingService) ve Faz 4b (V4 batch_upload_items, async analiz, toplu yükleme, SSE,
   Auth/User/JobPosting/Application servisleri, specification) ve Faz 4c (InterviewService, ConsentService;
   DataRetentionService ve `app.data-retention` ayarı yok — okul projesi kararı) ve Faz 4d (controller'lar, SSE uçları, DataInitializer) tamamlandı;
-  backend bitti. 319 backend testi geçiyor (2026-12-14).
+  backend bitti. 327 backend testi geçiyor (2026-12-14).
   **Faz 5 (React web) tamamlandı:** 5a (altyapı, giriş/kayıt, oturum, useSse), 5b (İK paneli: `/ik` altındaki
   ilan, yükleme, karşılaştırma, havuz, başvuru detayı ekranları) ve 5c (aday paneli: `/aday` altında öneriler,
   ilanlar ve başvuru, başvurularım, kariyer yol haritası, CV kontrolü + ATS raporu (ilan sayfasında ve `/aday/cv-kontrolu`; eski hızlı analiz yerine), ayarlar/verilerim; tam ekran mülakat
-  simülatörü `/aday/mulakat/:id`) tamamlandı, 125 web testi geçiyor (2026-12-14). Raporda adaya 3 mülakat hazırlık sorusu gösterilir; İK'nın
+  simülatörü `/aday/mulakat/:id`) tamamlandı, 127 web testi geçiyor (2026-12-14). Raporda adaya 3 mülakat hazırlık sorusu gösterilir; İK'nın
   başvurudaki proje doğrulama soruları adaya gösterilmez (kullanıcı kararı).
   5d: `web/Dockerfile` (Node build → root olmayan Nginx, 8080), `web/nginx/default.conf` (/api ve SSE proxy,
   SPA yönlendirmesi, CSP ve güvenlik header'ları; X-Forwarded-For istemciden alınmaz, `$remote_addr` yazılır),
@@ -122,6 +122,10 @@ Spring Boot backend + React web + Flutter mobil.
 - **Başvuru durum değişiklikleri** yalnızca `ApplicationStatusTransitions.validate(...)` kontrolünden sonra yapılır.
 - **Gizli değerler** (şifre, JWT secret, API anahtarı) koda veya properties'e yazılmaz; `${ORTAM_DEGISKENI}` kullanılır.
 - **Gemini model adları** koda gömülmez; `gemini.model` / `gemini.embedding.model` property'lerinden okunur.
+- **AI zaman aşımı zinciri:** kullanıcının beklediği AI çağrıları (CV kontrolü, mülakat, profil CV'si, yetenek havuzu)
+  `AiDeadline.forUserRequest(...)` ile `gemini.sync-deadline` (120 sn) içinde kalır: ilk deneme hep yapılır, sonrakiler
+  yalnızca connect + read timeout kalan süreye sığıyorsa. Arka plan işleri `AiDeadline.none()`. Sıra korunmalı:
+  120 sn < web `AI_TIMEOUT_MS` / mobil 150 sn < Nginx 180 sn; yeni senkron AI ucunun istemcisi de bu zaman aşımını kullanır.
 - Native vektör sorgularında vektör `VectorUtils.toPgVector(...)` ile metne çevrilip SQL'de `CAST(:p AS vector)` yapılır.
 
 ## Test kuralları

@@ -89,11 +89,13 @@ class ConfigurationValidatorTest {
                 new AppProperties.Sse(Duration.ZERO, Duration.ofMinutes(30)), new AppProperties.RateLimit(true));
         GeminiProperties badGemini = new GeminiProperties(
                 new GeminiProperties.Api("anahtar", "https://x"), "model",
-                new GeminiProperties.Embedding("e", 1536), 0.2, Duration.ofSeconds(5), Duration.ofSeconds(60), 4);
+                new GeminiProperties.Embedding("e", 1536), 0.2, Duration.ofSeconds(5), Duration.ofSeconds(60), 4,
+                Duration.ofSeconds(30));
 
         assertThat(ConfigurationValidator.validate(jwt(null), badGemini, ai(false), badApp))
-                .hasSize(5)
+                .hasSize(6)
                 .anyMatch(e -> e.contains("JWT_SECRET"))
+                .anyMatch(e -> e.contains("gemini.sync-deadline"))
                 .anyMatch(e -> e.contains("dimensions 768"))
                 .anyMatch(e -> e.contains("'*'"))
                 .anyMatch(e -> e.contains("max-files"))

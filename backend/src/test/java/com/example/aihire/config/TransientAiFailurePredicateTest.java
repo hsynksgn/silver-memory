@@ -1,5 +1,6 @@
 package com.example.aihire.config;
 
+import com.example.aihire.exception.AiDeadlineExceededException;
 import com.example.aihire.exception.ExternalAiException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -36,5 +37,7 @@ class TransientAiFailurePredicateTest {
         assertThat(TransientAiFailurePredicate.isTransient(HttpServerErrorException.create(HttpStatus.BAD_GATEWAY, "", null, null, null))).isFalse();
         assertThat(TransientAiFailurePredicate.isTransient(new ExternalAiException("x", false, null))).isFalse();
         assertThat(TransientAiFailurePredicate.isTransient(new IllegalStateException())).isFalse();
+        // Süre sınırı doldu: geçici bir hatadır (503) ama yeniden denemek sınırı aşmak demektir
+        assertThat(new TransientAiFailurePredicate().shouldRetry(null, new AiDeadlineExceededException())).isFalse();
     }
 }

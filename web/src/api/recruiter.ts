@@ -1,5 +1,5 @@
 import { readBlobError } from './blobError'
-import { api } from './client'
+import { AI_TIMEOUT_MS, api } from './client'
 import type {
   Application,
   ApplicationDetail,
@@ -128,8 +128,10 @@ export async function fetchBatch(batchId: number): Promise<Batch> {
 }
 
 export async function fetchTalentPool(jobId: number, limit: number): Promise<TalentPoolCandidate[]> {
+  // İlan metni yapay zekâyla vektöre çevrilip aranır (backend süre sınırı 120 sn); genel 30 sn yetmez
   const { data } = await api.get<TalentPoolCandidate[]>(`/jobs/${jobId}/matching-candidates`, {
     params: { limit },
+    timeout: AI_TIMEOUT_MS,
   })
   return data
 }
